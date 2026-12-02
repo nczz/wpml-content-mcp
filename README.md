@@ -14,6 +14,8 @@ The plugin contains no site-specific post IDs, post types, languages, field name
 
 WPML is a licensed dependency and is not distributed by this repository.
 
+WPML Content MCP is an independent project and is not affiliated with or endorsed by WPML’s owner.
+
 ## Generic content model
 
 The plugin discovers every UI-enabled WordPress post type supporting a title or editor. It:
@@ -95,5 +97,17 @@ Local URL: `https://wpml-content-mcp.ddev.site`
 ```
 
 The command creates `dist/wpml-content-mcp-1.0.0.zip` and its SHA-256 file. The release archive contains only the plugin.
+
+## Project policies
+
+- [Changelog](CHANGELOG.md)
+- [Contributing](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+
+## License
+
+Copyright (C) 2026 WPML Content MCP contributors.
+
+WPML Content MCP is free software licensed under [GPL-2.0-or-later](LICENSE). It is distributed without warranty; see the license for details.
 
 Rollback starts by revoking the Application Password, then deactivating WPML Content MCP. Deactivation leaves audit records, proposals, and WordPress revisions intact.

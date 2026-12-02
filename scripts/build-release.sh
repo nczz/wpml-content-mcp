@@ -17,6 +17,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/wpml-content-mcp"
 rsync -a --delete --exclude='.DS_Store' web/library/wp-content/plugins/wpml-content-mcp/ "$work/wpml-content-mcp/"
+cp LICENSE "$work/wpml-content-mcp/LICENSE"
 (
   cd "$work"
   zip -qr "$PROJECT_ROOT/$archive" wpml-content-mcp

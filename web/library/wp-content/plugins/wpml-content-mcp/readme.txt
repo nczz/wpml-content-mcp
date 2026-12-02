@@ -1,0 +1,63 @@
+=== WPML Content MCP ===
+Contributors: nczz
+Tags: mcp, wpml, translation, ai, audit
+Requires at least: 6.9
+Tested up to: 6.9
+Requires PHP: 8.2
+Stable tag: 1.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
+
+Audited MCP tools for editing, translating, publishing, and restoring WordPress content through WPML.
+
+== Description ==
+
+WPML Content MCP connects MCP-compatible AI agents to WordPress through authenticated Application Passwords.
+
+The plugin discovers eligible built-in and custom post types dynamically. It follows actual WPML translation groups, creates translations through WPML, handles existing Duplicates, maps translated taxonomy terms, and exposes scalar metadata configured as Translate in WPML.
+
+Every successful or failed tool call is audited. Mutations retain before and after snapshots and can be restored through MCP or the WordPress administration area.
+
+Authorization follows normal WordPress capabilities by default. Administrators can add post type, role, user, operation, structure, taxonomy, and metadata restrictions.
+
+The plugin intentionally exposes no delete or trash operation.
+
+WPML Multilingual CMS and MCP Adapter are required but are not bundled.
+
+== Installation ==
+
+1. Install and activate WPML Multilingual CMS.
+2. Install and activate MCP Adapter.
+3. Upload and activate WPML Content MCP.
+4. Create a dedicated WordPress user with the intended editorial role.
+5. Generate a named Application Password for that user.
+6. Connect the MCP client to `/wp-json/wpml-content-mcp/v1/mcp` over HTTPS.
+7. Verify discovery, a draft proposal, apply, audit lookup, and restore before enabling publishing.
+
+== Frequently Asked Questions ==
+
+= Does this plugin support custom post types? =
+
+Yes. It dynamically discovers UI-enabled post types supporting a title or editor. Translation operations additionally require the post type to be configured as translatable in WPML.
+
+= Which custom fields can an agent translate? =
+
+Scalar string metadata configured as Translate in WPML is eligible. URLs, files, images, identifiers, controls, serialized values, protected keys, and non-text ACF fields are excluded.
+
+= Can an agent delete content? =
+
+No. The MCP server exposes no delete or trash tool.
+
+= How are mistakes recovered? =
+
+Mutating operations store before and after snapshots and create WordPress revisions. Authorized users can restore the before snapshot through MCP or inspect it under Tools > MCP Audit.
+
+= Is this plugin affiliated with WPML? =
+
+No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
+
+== Changelog ==
+
+= 1.0.0 =
+
+* Initial public release.
