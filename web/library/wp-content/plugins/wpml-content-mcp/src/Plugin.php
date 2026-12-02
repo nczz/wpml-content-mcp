@@ -7,11 +7,16 @@ namespace WpmlContentMcp;
 final class Plugin {
 	public static function boot(): void {
 		add_filter( 'mcp_adapter_create_default_server', '__return_false' );
+		add_action( 'init', array( self::class, 'load_textdomain' ), 0 );
 		add_action( 'plugins_loaded', array( self::class, 'maybe_upgrade' ), 20 );
 		add_action( 'wp_abilities_api_categories_init', array( Abilities::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( Abilities::class, 'register' ) );
 		add_action( 'mcp_adapter_init', array( self::class, 'register_mcp_server' ) );
 		( new SettingsPage( new Policy(), new AuditService() ) )->boot();
+	}
+
+	public static function load_textdomain(): void {
+		load_plugin_textdomain( 'wpml-content-mcp', false, dirname( plugin_basename( PLUGIN_FILE ) ) . '/languages' );
 	}
 
 	public static function activate(): void {
@@ -44,7 +49,7 @@ final class Plugin {
 			'wpml-content-mcp/v1',
 			'mcp',
 			'WPML Content MCP',
-			'Audited editing, translation, publishing, and restore abilities for WordPress content managed by WPML.',
+			__( 'Audited editing, translation, publishing, and restore abilities for WordPress content managed by WPML.', 'wpml-content-mcp' ),
 			VERSION,
 			array( \WP\MCP\Transport\HttpTransport::class ),
 			\WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler::class,

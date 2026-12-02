@@ -23,7 +23,8 @@ final class StructureGuard {
 		$warnings = array();
 		foreach ( $before as $kind => $value ) {
 			if ( $value !== $after[ $kind ] ) {
-				$warnings[] = 'Protected ' . $kind . ' structure changed.';
+				/* translators: %s: protected structure kind, such as blocks or URLs. */
+				$warnings[] = sprintf( __( 'Protected %s structure changed.', 'wpml-content-mcp' ), $kind );
 			}
 		}
 		return $warnings;

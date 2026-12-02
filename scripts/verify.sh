@@ -4,18 +4,29 @@ set -euo pipefail
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$PROJECT_ROOT"
 
-bash -n scripts/bootstrap.sh scripts/install-dependencies.sh scripts/build-release.sh scripts/verify.sh
+bash -n scripts/bootstrap.sh scripts/install-dependencies.sh scripts/build-release.sh scripts/update-pot.sh scripts/verify.sh
 mapfile -t php_files < <(
-  printf '%s\n' scripts/seed-fixtures.php tests/integration.php tests/policy.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
+  printf '%s\n' scripts/seed-fixtures.php tests/i18n.php tests/integration.php tests/policy.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
   find web/library/wp-content/plugins/wpml-content-mcp -type f -name '*.php' -print
 )
 for file in "${php_files[@]}"; do
   ddev exec php -l "$file" >/dev/null
 done
 
+mkdir -p web/library/wp-content/plugins/wpml-content-mcp/languages
+generated_pot="$(mktemp web/library/wp-content/plugins/wpml-content-mcp/languages/.generated.XXXXXX.pot)"
+POT_FILE="$generated_pot" ./scripts/update-pot.sh >/dev/null
+if ! diff -u <(grep -v '^"POT-Creation-Date:' web/library/wp-content/plugins/wpml-content-mcp/languages/wpml-content-mcp.pot) <(grep -v '^"POT-Creation-Date:' "$generated_pot"); then
+  rm -f "$generated_pot"
+  echo 'Translation template is stale. Run ./scripts/update-pot.sh.' >&2
+  exit 1
+fi
+rm -f "$generated_pot"
+
 ./scripts/build-release.sh >/dev/null
 archive="dist/wpml-content-mcp-1.0.0.zip"
 unzip -Z1 "$archive" | grep -q '^wpml-content-mcp/wpml-content-mcp.php$'
+unzip -Z1 "$archive" | grep -q '^wpml-content-mcp/languages/wpml-content-mcp.pot$'
 if unzip -Z1 "$archive" | grep -Eq '(^|/)(tests|scripts|\\.git)(/|$)'; then
   echo 'Release archive contains development-only files.' >&2
   exit 1
@@ -24,6 +35,7 @@ fi
 WP=(ddev wp --path=web/library)
 "${WP[@]}" plugin install "$archive" --force --activate >/dev/null
 "${WP[@]}" eval-file scripts/seed-fixtures.php --user=admin >/dev/null
+"${WP[@]}" eval-file tests/i18n.php --user=admin
 "${WP[@]}" eval-file tests/integration.php --user=admin
 "${WP[@]}" eval-file tests/policy.php --user=mcp-editor
 

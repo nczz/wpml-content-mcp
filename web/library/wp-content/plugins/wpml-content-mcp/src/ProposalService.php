@@ -23,7 +23,7 @@ final class ProposalService {
 		$segments = is_array( $input['segments'] ?? null ) ? $input['segments'] : array();
 		$request_key = sanitize_text_field( (string) ( $input['idempotency_key'] ?? '' ) );
 		if ( '' === $request_key || strlen( $request_key ) > 100 ) {
-			return new WP_Error( 'invalid_idempotency_key', 'An idempotency key of at most 100 characters is required.' );
+			return new WP_Error( 'invalid_idempotency_key', __( 'An idempotency key of at most 100 characters is required.', 'wpml-content-mcp' ) );
 		}
 		$idempotency_key = hash( 'sha256', get_current_user_id() . ':' . $request_key );
 		$existing = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Plugin::proposal_table() . ' WHERE idempotency_key=%s', $idempotency_key ), ARRAY_A );
@@ -36,7 +36,7 @@ final class ProposalService {
 		}
 		$validation = $this->packages->validate_segments( $package, $segments );
 		if ( ! $validation['valid'] ) {
-			return new WP_Error( 'proposal_invalid', 'The proposal failed validation.', $validation );
+			return new WP_Error( 'proposal_invalid', __( 'The proposal failed validation.', 'wpml-content-mcp' ), $validation );
 		}
 		$uuid = wp_generate_uuid4();
 		$inserted = $wpdb->insert(
@@ -59,14 +59,14 @@ final class ProposalService {
 			),
 			array( '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
 		);
-		return false === $inserted ? new WP_Error( 'proposal_store_failed', 'The proposal could not be stored.' ) : $this->get( $uuid );
+		return false === $inserted ? new WP_Error( 'proposal_store_failed', __( 'The proposal could not be stored.', 'wpml-content-mcp' ) ) : $this->get( $uuid );
 	}
 
 	/** @return array<string,mixed>|WP_Error */
 	public function get( string $uuid ): array|WP_Error {
 		global $wpdb;
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Plugin::proposal_table() . ' WHERE uuid=%s', $uuid ), ARRAY_A );
-		return $row ? $this->format( $row ) : new WP_Error( 'proposal_not_found', 'Proposal was not found.' );
+		return $row ? $this->format( $row ) : new WP_Error( 'proposal_not_found', __( 'Proposal was not found.', 'wpml-content-mcp' ) );
 	}
 
 	/** @return array<string,mixed>|WP_Error */
@@ -82,11 +82,11 @@ final class ProposalService {
 		$validation = $this->packages->validate_segments( $package, $proposal['payload']['segments'] );
 		if ( $package['source_hash'] !== $proposal['source_hash'] ) {
 			$validation['valid'] = false;
-			$validation['errors'][] = 'Source content changed after this proposal was created.';
+			$validation['errors'][] = __( 'Source content changed after this proposal was created.', 'wpml-content-mcp' );
 		}
 		if ( $package['target_hash'] !== $proposal['target_hash'] ) {
 			$validation['valid'] = false;
-			$validation['errors'][] = 'Target content changed after this proposal was created.';
+			$validation['errors'][] = __( 'Target content changed after this proposal was created.', 'wpml-content-mcp' );
 		}
 		return array( 'proposal_id' => $uuid, 'status' => $proposal['status'], 'validation' => $validation, 'package' => $package );
 	}
@@ -100,20 +100,20 @@ final class ProposalService {
 		}
 		$operation = 'translation' === $proposal['mode'] ? 'translate' : 'edit';
 		if ( ! $this->policy->allows( $operation, $proposal['source_post_id'] ) ) {
-			return new WP_Error( 'operation_not_allowed', 'The current user cannot apply this proposal.' );
+			return new WP_Error( 'operation_not_allowed', __( 'The current user cannot apply this proposal.', 'wpml-content-mcp' ) );
 		}
 		if ( 'applied' === $proposal['status'] ) {
 			return $proposal;
 		}
 		if ( 'proposed' !== $proposal['status'] ) {
-			return new WP_Error( 'proposal_state_invalid', 'Only a proposed item can be applied.' );
+			return new WP_Error( 'proposal_state_invalid', __( 'Only a proposed item can be applied.', 'wpml-content-mcp' ) );
 		}
 		$checked = $this->validate( $uuid );
 		if ( is_wp_error( $checked ) ) {
 			return $checked;
 		}
 		if ( ! $checked['validation']['valid'] ) {
-			return new WP_Error( 'proposal_stale', 'The proposal is stale or invalid.', $checked['validation'] );
+			return new WP_Error( 'proposal_stale', __( 'The proposal is stale or invalid.', 'wpml-content-mcp' ), $checked['validation'] );
 		}
 		$taxonomy_plan = array( 'taxonomies' => array(), 'warnings' => array() );
 		if ( 'translation' === $proposal['mode'] ) {
@@ -133,7 +133,7 @@ final class ProposalService {
 			$is_new = true;
 		}
 		if ( ! $this->policy->allows( $operation, $target_post_id ) ) {
-			return new WP_Error( 'target_not_allowed', 'The current user cannot edit the translation target.' );
+			return new WP_Error( 'target_not_allowed', __( 'The current user cannot edit the translation target.', 'wpml-content-mcp' ) );
 		}
 		$before = $this->packages->capture_snapshot( $target_post_id );
 		if ( is_wp_error( $before ) ) {
@@ -174,7 +174,7 @@ final class ProposalService {
 			array( '%s' )
 		);
 		if ( false === $stored ) {
-			return new WP_Error( 'proposal_update_failed', 'Content changed, but the proposal status could not be stored.' );
+			return new WP_Error( 'proposal_update_failed', __( 'Content changed, but the proposal status could not be stored.', 'wpml-content-mcp' ) );
 		}
 		$result = $this->get( $uuid );
 		if ( is_array( $result ) ) {
@@ -186,11 +186,11 @@ final class ProposalService {
 	/** @return array<string,mixed>|WP_Error */
 	public function set_status( int $post_id, string $status ): array|WP_Error {
 		if ( ! in_array( $status, array( 'draft', 'pending', 'private', 'publish' ), true ) ) {
-			return new WP_Error( 'status_not_allowed', 'Status must be draft, pending, private, or publish.' );
+			return new WP_Error( 'status_not_allowed', __( 'Status must be draft, pending, private, or publish.', 'wpml-content-mcp' ) );
 		}
 		$operation = in_array( $status, array( 'private', 'publish' ), true ) ? 'publish' : 'edit';
 		if ( ! $this->policy->allows( $operation, $post_id ) ) {
-			return new WP_Error( 'operation_not_allowed', 'The current user cannot set this content status.' );
+			return new WP_Error( 'operation_not_allowed', __( 'The current user cannot set this content status.', 'wpml-content-mcp' ) );
 		}
 		$before = $this->packages->capture_snapshot( $post_id );
 		if ( is_wp_error( $before ) ) {
@@ -215,15 +215,15 @@ final class ProposalService {
 			return $record;
 		}
 		if ( ! is_array( $record['before'] ) || empty( $record['post_id'] ) ) {
-			return new WP_Error( 'audit_not_restorable', 'This audit record has no content snapshot.' );
+			return new WP_Error( 'audit_not_restorable', __( 'This audit record has no content snapshot.', 'wpml-content-mcp' ) );
 		}
 		$post_id = (int) $record['post_id'];
 		if ( ! $this->policy->allows( 'restore', $post_id ) ) {
-			return new WP_Error( 'operation_not_allowed', 'The current user cannot restore this content.' );
+			return new WP_Error( 'operation_not_allowed', __( 'The current user cannot restore this content.', 'wpml-content-mcp' ) );
 		}
 		$restored_status = (string) ( $record['before']['post']['post_status'] ?? '' );
 		if ( in_array( $restored_status, array( 'publish', 'private' ), true ) && ! $this->policy->allows( 'publish', $post_id ) ) {
-			return new WP_Error( 'publish_not_allowed', 'Restoring this snapshot requires publish permission.' );
+			return new WP_Error( 'publish_not_allowed', __( 'Restoring this snapshot requires publish permission.', 'wpml-content-mcp' ) );
 		}
 		$current = $this->packages->capture_snapshot( $post_id );
 		if ( is_wp_error( $current ) ) {
@@ -259,7 +259,8 @@ final class ProposalService {
 			foreach ( $term_ids as $term_id ) {
 				$translated = $this->wpml->translated_term_id( $term_id, $taxonomy, $target_language );
 				if ( ! $translated ) {
-					$message = "No {$target_language} translation exists for {$taxonomy} term {$term_id}.";
+					/* translators: 1: target language code, 2: taxonomy slug, 3: term ID. */
+					$message = sprintf( __( 'No %1$s translation exists for %2$s term %3$d.', 'wpml-content-mcp' ), $target_language, $taxonomy, $term_id );
 					if ( $this->policy->strict_taxonomy_mapping() ) {
 						return new WP_Error( 'taxonomy_translation_missing', $message );
 					}

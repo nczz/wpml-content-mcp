@@ -47,10 +47,10 @@ final class AuditService {
 		global $wpdb;
 		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Plugin::audit_table() . ' WHERE uuid=%s', $uuid ), ARRAY_A );
 		if ( ! $row ) {
-			return new WP_Error( 'audit_not_found', 'Audit record was not found.' );
+			return new WP_Error( 'audit_not_found', __( 'Audit record was not found.', 'wpml-content-mcp' ) );
 		}
 		if ( ! $this->can_access( $row ) ) {
-			return new WP_Error( 'audit_not_allowed', 'The current user cannot access this audit record.' );
+			return new WP_Error( 'audit_not_allowed', __( 'The current user cannot access this audit record.', 'wpml-content-mcp' ) );
 		}
 		return $this->format( $row );
 	}

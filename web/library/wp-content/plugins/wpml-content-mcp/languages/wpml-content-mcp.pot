@@ -1,0 +1,467 @@
+# Copyright (C) 2026 WPML Content MCP contributors
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: WPML Content MCP 1.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/nczz/wpml-content-mcp/issues\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-02T18:00:47+08:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wpml-content-mcp\n"
+
+#. Plugin Name of the plugin
+#: wpml-content-mcp.php
+msgid "WPML Content MCP"
+msgstr ""
+
+#. Description of the plugin
+#: wpml-content-mcp.php
+msgid "Audited MCP abilities for editing, translating, publishing, and restoring WordPress content through WPML."
+msgstr ""
+
+#. Author of the plugin
+#: wpml-content-mcp.php
+msgid "WPML Content MCP contributors"
+msgstr ""
+
+#: src/Abilities.php:25
+msgid "WPML Content"
+msgstr ""
+
+#: src/Abilities.php:26
+msgid "Audited WordPress content editing, WPML translation, publishing, and restore workflows."
+msgstr ""
+
+#: src/Abilities.php:34
+msgid "List post types"
+msgstr ""
+
+#: src/Abilities.php:35
+msgid "Discover every CPT available to the current user and whether WPML translates it."
+msgstr ""
+
+#: src/Abilities.php:43
+msgid "List WPML languages"
+msgstr ""
+
+#: src/Abilities.php:44
+msgid "List WPML language codes and active or hidden state."
+msgstr ""
+
+#: src/Abilities.php:52
+msgid "Search content"
+msgstr ""
+
+#: src/Abilities.php:53
+msgid "Search across allowed WordPress post types and WPML languages. Omit post_type to search all allowed CPTs."
+msgstr ""
+
+#: src/Abilities.php:66
+msgid "Get content"
+msgstr ""
+
+#: src/Abilities.php:67
+msgid "Read content, editable segments, segment labels, and its WPML relationship."
+msgstr ""
+
+#: src/Abilities.php:75
+msgid "Prepare edit or translation"
+msgstr ""
+
+#: src/Abilities.php:76
+msgid "Build the authoritative source_edit or translation package. Always use the returned segment IDs unchanged."
+msgstr ""
+
+#: src/Abilities.php:88
+msgid "Create proposal"
+msgstr ""
+
+#: src/Abilities.php:89
+msgid "Stage an edit or WPML translation without changing content. Structural differences are warnings unless strict mode is configured."
+msgstr ""
+
+#: src/Abilities.php:103
+msgid "Validate proposal"
+msgstr ""
+
+#: src/Abilities.php:104
+msgid "Recheck content hashes, policy, WPML job state, and structure before apply."
+msgstr ""
+
+#: src/Abilities.php:112
+msgid "Apply proposal"
+msgstr ""
+
+#: src/Abilities.php:113
+msgid "Apply an audited source edit or WPML translation. New translations remain draft; existing content keeps its status."
+msgstr ""
+
+#: src/Abilities.php:121
+msgid "Set content status"
+msgstr ""
+
+#: src/Abilities.php:122
+msgid "Set draft, pending, private, or publish status. Trash and delete are intentionally unavailable."
+msgstr ""
+
+#: src/Abilities.php:130
+msgid "List MCP audit records"
+msgstr ""
+
+#: src/Abilities.php:131
+msgid "List MCP operations visible to the current user. Administrators can see all records."
+msgstr ""
+
+#: src/Abilities.php:139
+msgid "Get MCP audit record"
+msgstr ""
+
+#: src/Abilities.php:140
+msgid "Read operation metadata and before or after snapshots when authorized."
+msgstr ""
+
+#: src/Abilities.php:148
+msgid "Restore MCP audit snapshot"
+msgstr ""
+
+#: src/Abilities.php:149
+msgid "Restore the before snapshot of a mutating MCP operation. The restore itself is audited and creates a WordPress revision."
+msgstr ""
+
+#: src/AuditService.php:50
+msgid "Audit record was not found."
+msgstr ""
+
+#: src/AuditService.php:53
+msgid "The current user cannot access this audit record."
+msgstr ""
+
+#: src/PackageBuilder.php:35
+msgid "This post type is unavailable for the current user."
+msgstr ""
+
+#: src/PackageBuilder.php:107
+msgid "Mode must be source_edit or translation."
+msgstr ""
+
+#: src/PackageBuilder.php:122
+msgid "A target language is required."
+msgstr ""
+
+#: src/PackageBuilder.php:134
+msgid "Translation is restricted for this content."
+msgstr ""
+
+#: src/PackageBuilder.php:173
+msgid "Segment IDs must exactly match the package."
+msgstr ""
+
+#. translators: %s: segment identifier.
+#: src/PackageBuilder.php:181
+#, php-format
+msgid "Segment %s exceeds the size limit."
+msgstr ""
+
+#. translators: 1: segment identifier, 2: structural warning.
+#: src/PackageBuilder.php:186
+#, php-format
+msgid "%1$s: %2$s"
+msgstr ""
+
+#: src/PackageBuilder.php:190
+msgid "Title cannot be empty."
+msgstr ""
+
+#: src/PackageBuilder.php:227
+msgid "Title"
+msgstr ""
+
+#: src/PackageBuilder.php:230
+msgid "Excerpt"
+msgstr ""
+
+#: src/PackageBuilder.php:233
+#: src/SettingsPage.php:128
+msgid "Content"
+msgstr ""
+
+#: src/PackageBuilder.php:271
+#: src/PackageBuilder.php:431
+#: src/WpmlGateway.php:44
+msgid "Content was not found."
+msgstr ""
+
+#: src/PackageBuilder.php:296
+msgid "The snapshot target no longer matches the content."
+msgstr ""
+
+#: src/PackageBuilder.php:434
+msgid "This operation is restricted for the current user or post type."
+msgstr ""
+
+#: src/Plugin.php:52
+msgid "Audited editing, translation, publishing, and restore abilities for WordPress content managed by WPML."
+msgstr ""
+
+#: src/ProposalService.php:26
+msgid "An idempotency key of at most 100 characters is required."
+msgstr ""
+
+#: src/ProposalService.php:39
+msgid "The proposal failed validation."
+msgstr ""
+
+#: src/ProposalService.php:62
+msgid "The proposal could not be stored."
+msgstr ""
+
+#: src/ProposalService.php:69
+msgid "Proposal was not found."
+msgstr ""
+
+#: src/ProposalService.php:85
+msgid "Source content changed after this proposal was created."
+msgstr ""
+
+#: src/ProposalService.php:89
+msgid "Target content changed after this proposal was created."
+msgstr ""
+
+#: src/ProposalService.php:103
+msgid "The current user cannot apply this proposal."
+msgstr ""
+
+#: src/ProposalService.php:109
+msgid "Only a proposed item can be applied."
+msgstr ""
+
+#: src/ProposalService.php:116
+msgid "The proposal is stale or invalid."
+msgstr ""
+
+#: src/ProposalService.php:136
+msgid "The current user cannot edit the translation target."
+msgstr ""
+
+#: src/ProposalService.php:177
+msgid "Content changed, but the proposal status could not be stored."
+msgstr ""
+
+#: src/ProposalService.php:189
+msgid "Status must be draft, pending, private, or publish."
+msgstr ""
+
+#: src/ProposalService.php:193
+msgid "The current user cannot set this content status."
+msgstr ""
+
+#: src/ProposalService.php:218
+msgid "This audit record has no content snapshot."
+msgstr ""
+
+#: src/ProposalService.php:222
+msgid "The current user cannot restore this content."
+msgstr ""
+
+#: src/ProposalService.php:226
+msgid "Restoring this snapshot requires publish permission."
+msgstr ""
+
+#. translators: 1: target language code, 2: taxonomy slug, 3: term ID.
+#: src/ProposalService.php:263
+#, php-format
+msgid "No %1$s translation exists for %2$s term %3$d."
+msgstr ""
+
+#: src/SettingsPage.php:25
+#: src/SettingsPage.php:116
+msgid "MCP Audit"
+msgstr ""
+
+#: src/SettingsPage.php:30
+msgid "You are not allowed to manage these settings."
+msgstr ""
+
+#: src/SettingsPage.php:38
+msgid "Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash."
+msgstr ""
+
+#: src/SettingsPage.php:41
+msgid "Global policy"
+msgstr ""
+
+#: src/SettingsPage.php:43
+msgid "Restrict MCP to the selected post types"
+msgstr ""
+
+#: src/SettingsPage.php:44
+msgid "Allowed post types"
+msgstr ""
+
+#: src/SettingsPage.php:49
+msgid "Globally disabled operations"
+msgstr ""
+
+#: src/SettingsPage.php:51
+msgid "Translation safety"
+msgstr ""
+
+#: src/SettingsPage.php:52
+msgid "Warn and audit structural changes"
+msgstr ""
+
+#: src/SettingsPage.php:53
+msgid "Reject structural changes"
+msgstr ""
+
+#: src/SettingsPage.php:55
+msgid "Reject translations when a translated taxonomy term is missing"
+msgstr ""
+
+#: src/SettingsPage.php:56
+msgid "Protected post meta keys"
+msgstr ""
+
+#: src/SettingsPage.php:58
+msgid "Whitespace or comma separated. These keys are never exposed as translatable segments."
+msgstr ""
+
+#: src/SettingsPage.php:59
+msgid "Role restrictions"
+msgstr ""
+
+#: src/SettingsPage.php:60
+msgid "Checked values are denied for that role. Restrictions from multiple roles are combined."
+msgstr ""
+
+#: src/SettingsPage.php:64
+#: src/SettingsPage.php:87
+msgid "Denied operations"
+msgstr ""
+
+#: src/SettingsPage.php:66
+#: src/SettingsPage.php:88
+msgid "Denied post types"
+msgstr ""
+
+#: src/SettingsPage.php:85
+msgid "WPML Content MCP restrictions"
+msgstr ""
+
+#: src/SettingsPage.php:86
+msgid "Unchecked operations remain available according to the user’s normal WordPress capabilities."
+msgstr ""
+
+#: src/SettingsPage.php:112
+msgid "You are not allowed to view MCP audit records."
+msgstr ""
+
+#: src/SettingsPage.php:120
+msgid "← Back"
+msgstr ""
+
+#: src/SettingsPage.php:124
+msgid "Time (UTC)"
+msgstr ""
+
+#: src/SettingsPage.php:125
+msgid "Ability"
+msgstr ""
+
+#: src/SettingsPage.php:126
+msgid "User"
+msgstr ""
+
+#: src/SettingsPage.php:127
+msgid "Application"
+msgstr ""
+
+#: src/SettingsPage.php:129
+msgid "Status"
+msgstr ""
+
+#: src/SettingsPage.php:130
+msgid "Snapshot"
+msgstr ""
+
+#: src/SettingsPage.php:134
+msgid "Yes"
+msgstr ""
+
+#: src/SettingsPage.php:134
+msgid "No"
+msgstr ""
+
+#: src/SettingsPage.php:144
+msgctxt "MCP operation"
+msgid "Read"
+msgstr ""
+
+#: src/SettingsPage.php:145
+msgctxt "MCP operation"
+msgid "Edit"
+msgstr ""
+
+#: src/SettingsPage.php:146
+msgctxt "MCP operation"
+msgid "Translate"
+msgstr ""
+
+#: src/SettingsPage.php:147
+msgctxt "MCP operation"
+msgid "Publish"
+msgstr ""
+
+#: src/SettingsPage.php:148
+msgctxt "MCP operation"
+msgid "Restore"
+msgstr ""
+
+#. translators: %s: protected structure kind, such as blocks or URLs.
+#: src/StructureGuard.php:27
+#, php-format
+msgid "Protected %s structure changed."
+msgstr ""
+
+#: src/WpmlGateway.php:12
+msgid "WPML is not active."
+msgstr ""
+
+#. translators: %s: WPML hook name.
+#: src/WpmlGateway.php:17
+#, php-format
+msgid "Required WPML API %s is unavailable."
+msgstr ""
+
+#: src/WpmlGateway.php:49
+msgid "The content has no WPML language details."
+msgstr ""
+
+#: src/WpmlGateway.php:71
+msgid "The WPML translation group has no original element."
+msgstr ""
+
+#: src/WpmlGateway.php:100
+msgid "Source and target languages must differ."
+msgstr ""
+
+#: src/WpmlGateway.php:103
+msgid "Target language is inactive, hidden, or unknown."
+msgstr ""
+
+#: src/WpmlGateway.php:113
+msgid "A WPML translation job is waiting or in progress."
+msgstr ""
+
+#: src/WpmlGateway.php:121
+msgid "WPML could not create the translation."
+msgstr ""
+
+#: src/WpmlGateway.php:135
+msgid "WPML did not make the duplicate independent."
+msgstr ""

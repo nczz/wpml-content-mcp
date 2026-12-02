@@ -32,7 +32,7 @@ final class PackageBuilder {
 		if ( ! empty( $input['post_type'] ) ) {
 			$post_type = sanitize_key( (string) $input['post_type'] );
 			if ( ! in_array( $post_type, $post_types, true ) || ! $this->policy->post_type_allowed( $post_type ) ) {
-				return new WP_Error( 'post_type_not_allowed', 'This post type is unavailable for the current user.' );
+				return new WP_Error( 'post_type_not_allowed', __( 'This post type is unavailable for the current user.', 'wpml-content-mcp' ) );
 			}
 			$post_types = array( $post_type );
 		} else {
@@ -104,7 +104,7 @@ final class PackageBuilder {
 	/** @return array<string,mixed>|WP_Error */
 	public function prepare( string $mode, int $post_id, ?string $target_language = null ): array|WP_Error {
 		if ( ! in_array( $mode, array( 'source_edit', 'translation' ), true ) ) {
-			return new WP_Error( 'invalid_mode', 'Mode must be source_edit or translation.' );
+			return new WP_Error( 'invalid_mode', __( 'Mode must be source_edit or translation.', 'wpml-content-mcp' ) );
 		}
 		$operation = 'translation' === $mode ? 'translate' : 'edit';
 		$post = $this->allowed_post( $post_id, $operation );
@@ -119,7 +119,7 @@ final class PackageBuilder {
 				return $ready;
 			}
 			if ( ! $target_language ) {
-				return new WP_Error( 'target_required', 'A target language is required.' );
+				return new WP_Error( 'target_required', __( 'A target language is required.', 'wpml-content-mcp' ) );
 			}
 			$target = $this->wpml->target( $post_id, $target_language );
 			if ( is_wp_error( $target ) ) {
@@ -131,7 +131,7 @@ final class PackageBuilder {
 			}
 			$source_id = (int) $target['original_post_id'];
 			if ( ! $this->policy->allows( 'translate', $source_id ) ) {
-				return new WP_Error( 'operation_not_allowed', 'Translation is restricted for this content.' );
+				return new WP_Error( 'operation_not_allowed', __( 'Translation is restricted for this content.', 'wpml-content-mcp' ) );
 			}
 			$conflict = $this->wpml->conflict( $source_id, $target['target_post_id'], $target_language );
 			if ( is_wp_error( $conflict ) ) {
@@ -170,22 +170,24 @@ final class PackageBuilder {
 		sort( $source_ids );
 		sort( $candidate_ids );
 		if ( $source_ids !== $candidate_ids ) {
-			$errors[] = 'Segment IDs must exactly match the package.';
+			$errors[] = __( 'Segment IDs must exactly match the package.', 'wpml-content-mcp' );
 		}
 		foreach ( $source as $id => $value ) {
 			if ( ! array_key_exists( $id, $candidate ) || ! is_string( $candidate[ $id ] ) ) {
 				continue;
 			}
 			if ( strlen( $candidate[ $id ] ) > 500000 ) {
-				$errors[] = "Segment {$id} exceeds the size limit.";
+				/* translators: %s: segment identifier. */
+				$errors[] = sprintf( __( 'Segment %s exceeds the size limit.', 'wpml-content-mcp' ), $id );
 			}
 			$changes = $this->guard->compare( $value, $candidate[ $id ] );
 			foreach ( $changes as $change ) {
-				$warnings[] = "{$id}: {$change}";
+				/* translators: 1: segment identifier, 2: structural warning. */
+				$warnings[] = sprintf( __( '%1$s: %2$s', 'wpml-content-mcp' ), $id, $change );
 			}
 		}
 		if ( isset( $candidate['title'] ) && '' === trim( $candidate['title'] ) ) {
-			$errors[] = 'Title cannot be empty.';
+			$errors[] = __( 'Title cannot be empty.', 'wpml-content-mcp' );
 		}
 		if ( $this->policy->strict_structure() && $warnings ) {
 			$errors = array_merge( $errors, $warnings );
@@ -222,13 +224,13 @@ final class PackageBuilder {
 		$post = get_post( $post_id );
 		$meta = array();
 		if ( post_type_supports( $post->post_type, 'title' ) ) {
-			$meta['title'] = array( 'label' => 'Title', 'source' => 'post_title' );
+			$meta['title'] = array( 'label' => __( 'Title', 'wpml-content-mcp' ), 'source' => 'post_title' );
 		}
 		if ( post_type_supports( $post->post_type, 'excerpt' ) ) {
-			$meta['excerpt'] = array( 'label' => 'Excerpt', 'source' => 'post_excerpt' );
+			$meta['excerpt'] = array( 'label' => __( 'Excerpt', 'wpml-content-mcp' ), 'source' => 'post_excerpt' );
 		}
 		if ( post_type_supports( $post->post_type, 'editor' ) ) {
-			$meta['content'] = array( 'label' => 'Content', 'source' => 'post_content' );
+			$meta['content'] = array( 'label' => __( 'Content', 'wpml-content-mcp' ), 'source' => 'post_content' );
 		}
 		foreach ( $this->translatable_meta_keys( $post_id ) as $key ) {
 			$field = function_exists( 'get_field_object' ) ? get_field_object( $key, $post_id, false ) : false;
@@ -266,7 +268,7 @@ final class PackageBuilder {
 	public function capture_snapshot( int $post_id ): array|WP_Error {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new WP_Error( 'post_not_found', 'Content was not found.' );
+			return new WP_Error( 'post_not_found', __( 'Content was not found.', 'wpml-content-mcp' ) );
 		}
 		$meta = array();
 		foreach ( $this->translatable_meta_keys( $post_id ) as $key ) {
@@ -291,7 +293,7 @@ final class PackageBuilder {
 		$post_id = (int) ( $snapshot['post_id'] ?? 0 );
 		$post = get_post( $post_id );
 		if ( ! $post || $post->post_type !== ( $snapshot['post_type'] ?? null ) ) {
-			return new WP_Error( 'snapshot_target_invalid', 'The snapshot target no longer matches the content.' );
+			return new WP_Error( 'snapshot_target_invalid', __( 'The snapshot target no longer matches the content.', 'wpml-content-mcp' ) );
 		}
 		$result = wp_update_post( array_merge( array( 'ID' => $post_id ), (array) $snapshot['post'] ), true );
 		if ( is_wp_error( $result ) ) {
@@ -426,10 +428,10 @@ final class PackageBuilder {
 	private function allowed_post( int $post_id, string $operation ): \WP_Post|WP_Error {
 		$post = get_post( $post_id );
 		if ( ! $post ) {
-			return new WP_Error( 'post_not_found', 'Content was not found.' );
+			return new WP_Error( 'post_not_found', __( 'Content was not found.', 'wpml-content-mcp' ) );
 		}
 		if ( ! $this->policy->allows( $operation, $post_id ) ) {
-			return new WP_Error( 'operation_not_allowed', 'This operation is restricted for the current user or post type.' );
+			return new WP_Error( 'operation_not_allowed', __( 'This operation is restricted for the current user or post type.', 'wpml-content-mcp' ) );
 		}
 		return $post;
 	}

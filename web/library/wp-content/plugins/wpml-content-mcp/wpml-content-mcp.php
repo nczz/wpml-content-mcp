@@ -7,6 +7,7 @@
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
  * Text Domain: wpml-content-mcp
+ * Domain Path: /languages
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Requires Plugins: mcp-adapter,sitepress-multilingual-cms

@@ -90,6 +90,18 @@ The DDEV project downloads public WordPress and MCP Adapter dependencies. It nev
 
 Local URL: `https://wpml-content-mcp.ddev.site`
 
+## Internationalization
+
+Human-readable admin UI, MCP labels and descriptions, validation warnings, and plugin-defined errors use the `wpml-content-mcp` text domain. Machine contracts remain locale-independent: tool names, JSON keys, enum values, audit status values, and error codes are never translated.
+
+Translations use standard WordPress gettext catalogs from `languages/`. Update the committed POT after changing a source string:
+
+```bash
+./scripts/update-pot.sh
+```
+
+The active WordPress user locale controls human-readable MCP metadata and messages. Stored proposal, audit, snapshot, and policy identifiers remain stable across locale changes.
+
 ## Release
 
 ```bash
