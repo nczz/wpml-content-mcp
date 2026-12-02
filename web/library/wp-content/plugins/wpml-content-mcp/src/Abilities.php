@@ -52,9 +52,9 @@ final class Abilities {
 			__( 'Search content', 'wpml-content-mcp' ),
 			__( 'Search across allowed WordPress post types and WPML languages. Omit post_type to search all allowed CPTs.', 'wpml-content-mcp' ),
 			array(
-				'post_type' => array( 'type' => 'string' ),
-				'search' => array( 'type' => 'string', 'default' => '' ),
-				'language' => array( 'type' => 'string' ),
+				'post_type' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 64, 'pattern' => '^[a-z0-9_-]+$' ),
+				'search' => array( 'type' => 'string', 'maxLength' => 500, 'default' => '' ),
+				'language' => self::language_schema(),
 				'limit' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 20 ),
 			),
 			array(),
@@ -77,7 +77,7 @@ final class Abilities {
 			array(
 				'mode' => array( 'type' => 'string', 'enum' => array( 'source_edit', 'translation' ) ),
 				'post_id' => self::post_id_schema(),
-				'target_language' => array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 16 ),
+				'target_language' => self::language_schema(),
 			),
 			array( 'mode', 'post_id' ),
 			static fn( array $input ) => self::packages()->prepare( (string) $input['mode'], (int) $input['post_id'], isset( $input['target_language'] ) ? (string) $input['target_language'] : null ),
@@ -90,8 +90,8 @@ final class Abilities {
 			array(
 				'mode' => array( 'type' => 'string', 'enum' => array( 'source_edit', 'translation' ) ),
 				'post_id' => self::post_id_schema(),
-				'target_language' => array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 16 ),
-				'segments' => array( 'type' => 'object', 'additionalProperties' => array( 'type' => 'string' ) ),
+				'target_language' => self::language_schema(),
+				'segments' => array( 'type' => 'object', 'maxProperties' => 2000, 'additionalProperties' => array( 'type' => 'string', 'maxLength' => 500000 ) ),
 				'idempotency_key' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 100 ),
 			),
 			array( 'mode', 'post_id', 'segments', 'idempotency_key' ),
@@ -129,7 +129,7 @@ final class Abilities {
 			'list-audit',
 			__( 'List MCP audit records', 'wpml-content-mcp' ),
 			__( 'List MCP operations visible to the current user. Administrators can see all records.', 'wpml-content-mcp' ),
-			array( 'post_id' => self::post_id_schema(), 'ability' => array( 'type' => 'string' ), 'limit' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 20 ) ),
+			array( 'post_id' => self::post_id_schema(), 'ability' => array( 'type' => 'string', 'minLength' => 1, 'maxLength' => 100, 'pattern' => '^[a-z0-9_-]+$' ), 'limit' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 100, 'default' => 20 ) ),
 			array(),
 			static fn( array $input ) => self::audit()->list( $input ),
 			true
@@ -182,6 +182,11 @@ final class Abilities {
 	/** @return array<string,mixed> */
 	private static function uuid_schema(): array {
 		return array( 'type' => 'string', 'format' => 'uuid' );
+	}
+
+	/** @return array<string,mixed> */
+	private static function language_schema(): array {
+		return array( 'type' => 'string', 'minLength' => 2, 'maxLength' => 16, 'pattern' => '^[A-Za-z0-9_-]+$' );
 	}
 
 	private static function policy(): Policy {

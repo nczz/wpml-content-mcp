@@ -95,7 +95,9 @@ final class SettingsPage {
 		if ( ! current_user_can( 'edit_user', $user_id ) || ! isset( $_POST['wpml_content_mcp_user_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['wpml_content_mcp_user_nonce'] ) ), 'wpml_content_mcp_user_' . $user_id ) ) {
 			return;
 		}
-		$input = isset( $_POST[ Policy::USER_META ] ) && is_array( $_POST[ Policy::USER_META ] ) ? wp_unslash( $_POST[ Policy::USER_META ] ) : array();
+		$input = isset( $_POST[ Policy::USER_META ] ) && is_array( $_POST[ Policy::USER_META ] )
+			? map_deep( wp_unslash( $_POST[ Policy::USER_META ] ), 'sanitize_text_field' )
+			: array();
 		$post_types = array_keys( $this->policy->supported_post_types() );
 		update_user_meta(
 			$user_id,
@@ -111,6 +113,7 @@ final class SettingsPage {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			wp_die( esc_html__( 'You are not allowed to view MCP audit records.', 'wpml-content-mcp' ) );
 		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only filter; authorization is enforced by AuditService.
 		$uuid = isset( $_GET['audit'] ) ? sanitize_text_field( wp_unslash( $_GET['audit'] ) ) : '';
 		?>
 		<div class="wrap"><h1><?php esc_html_e( 'MCP Audit', 'wpml-content-mcp' ); ?></h1>

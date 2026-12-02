@@ -2,12 +2,21 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.1] - 2026-12-02
 
 ### Added
 
 - Complete WordPress gettext internationalization for admin UI, MCP metadata, validation messages, and plugin errors.
 - A committed POT catalog plus reproducible extraction and freshness verification.
+- Security regression coverage for authorization, audit availability, concurrency, metadata, taxonomy, and payload limits.
+
+### Security
+
+- Reserve audit records before execution and fail closed when audit storage is unavailable.
+- Require current content authorization before disclosing stored proposal payloads.
+- Serialize mutations across each WPML content group with database advisory locks.
+- Enforce native metadata and taxonomy capabilities, sanitize registered metadata, bound request schemas and total payload size, and reject unsafe WPML duplicate fallbacks.
+- Hash idempotency keys in audit summaries, restrict Application Password identity visibility, validate UUIDs, and suppress raw exception details.
 
 ## [1.0.0] - 2026-12-02
 
@@ -21,4 +30,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.0.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.0

@@ -6,7 +6,7 @@ cd "$PROJECT_ROOT"
 
 bash -n scripts/bootstrap.sh scripts/install-dependencies.sh scripts/build-release.sh scripts/update-pot.sh scripts/verify.sh
 mapfile -t php_files < <(
-  printf '%s\n' scripts/seed-fixtures.php tests/i18n.php tests/integration.php tests/policy.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
+  printf '%s\n' scripts/seed-fixtures.php tests/i18n.php tests/integration.php tests/policy.php tests/security.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
   find web/library/wp-content/plugins/wpml-content-mcp -type f -name '*.php' -print
 )
 for file in "${php_files[@]}"; do
@@ -24,13 +24,18 @@ fi
 rm -f "$generated_pot"
 
 ./scripts/build-release.sh >/dev/null
-archive="dist/wpml-content-mcp-1.0.0.zip"
-unzip -Z1 "$archive" | grep -q '^wpml-content-mcp/wpml-content-mcp.php$'
-unzip -Z1 "$archive" | grep -q '^wpml-content-mcp/languages/wpml-content-mcp.pot$'
-if unzip -Z1 "$archive" | grep -Eq '(^|/)(tests|scripts|\\.git)(/|$)'; then
+version="$(awk -F': ' '/^ \* Version:/{print $2; exit}' web/library/wp-content/plugins/wpml-content-mcp/wpml-content-mcp.php)"
+archive="dist/wpml-content-mcp-$version.zip"
+archive_listing="$(mktemp)"
+unzip -Z1 "$archive" > "$archive_listing"
+grep -q '^wpml-content-mcp/wpml-content-mcp.php$' "$archive_listing"
+grep -q '^wpml-content-mcp/languages/wpml-content-mcp.pot$' "$archive_listing"
+if grep -Eq '(^|/)(tests|scripts|\.git)(/|$)' "$archive_listing"; then
+  rm -f "$archive_listing"
   echo 'Release archive contains development-only files.' >&2
   exit 1
 fi
+rm -f "$archive_listing"
 
 WP=(ddev wp --path=web/library)
 "${WP[@]}" plugin install "$archive" --force --activate >/dev/null
@@ -38,6 +43,7 @@ WP=(ddev wp --path=web/library)
 "${WP[@]}" eval-file tests/i18n.php --user=admin
 "${WP[@]}" eval-file tests/integration.php --user=admin
 "${WP[@]}" eval-file tests/policy.php --user=mcp-editor
+"${WP[@]}" eval-file tests/security.php --user=admin
 
 initialize='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"verify","version":"1.0"}}}'
 initialized='{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
@@ -50,6 +56,7 @@ tools_response="$(printf '%s\n' "$stdio_response" | jq -cs 'map(select(.id == 2)
 printf '%s' "$tools_response" | jq -e '.result.tools | length == 12' >/dev/null
 printf '%s' "$tools_response" | jq -e '.result.tools | map(.name) | index("wpml-content-restore-audit") != null' >/dev/null
 printf '%s' "$tools_response" | jq -e '.result.tools | map(.name) | all(.[]; ((contains("delete") or contains("trash")) | not))' >/dev/null
+printf '%s' "$tools_response" | jq -e '.result.tools[] | select(.name == "wpml-content-create-proposal") | .inputSchema.properties.segments | .maxProperties == 2000 and .additionalProperties.maxLength == 500000' >/dev/null
 
 "${WP[@]}" user application-password delete mcp-editor --all >/dev/null 2>&1 || true
 password="$("${WP[@]}" user application-password create mcp-editor verify-http --porcelain)"

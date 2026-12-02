@@ -21,14 +21,14 @@ final class ProposalService {
 		$post_id = (int) ( $input['post_id'] ?? 0 );
 		$target = isset( $input['target_language'] ) ? (string) $input['target_language'] : null;
 		$segments = is_array( $input['segments'] ?? null ) ? $input['segments'] : array();
-		$request_key = sanitize_text_field( (string) ( $input['idempotency_key'] ?? '' ) );
-		if ( '' === $request_key || strlen( $request_key ) > 100 ) {
-			return new WP_Error( 'invalid_idempotency_key', __( 'An idempotency key of at most 100 characters is required.', 'wpml-content-mcp' ) );
+		$request_key = (string) ( $input['idempotency_key'] ?? '' );
+		if ( '' === $request_key || strlen( $request_key ) > 100 || preg_match( '/[\x00-\x1F\x7F]/', $request_key ) ) {
+			return new WP_Error( 'invalid_idempotency_key', __( 'An idempotency key of at most 100 characters without control characters is required.', 'wpml-content-mcp' ) );
 		}
 		$idempotency_key = hash( 'sha256', get_current_user_id() . ':' . $request_key );
-		$existing = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Plugin::proposal_table() . ' WHERE idempotency_key=%s', $idempotency_key ), ARRAY_A );
+		$existing = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE idempotency_key=%s', Plugin::proposal_table(), $idempotency_key ), ARRAY_A );
 		if ( $existing ) {
-			return $this->format( $existing );
+			return $this->get( (string) $existing['uuid'] );
 		}
 		$package = $this->packages->prepare( $mode, $post_id, $target );
 		if ( is_wp_error( $package ) ) {
@@ -59,14 +59,34 @@ final class ProposalService {
 			),
 			array( '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
 		);
-		return false === $inserted ? new WP_Error( 'proposal_store_failed', __( 'The proposal could not be stored.', 'wpml-content-mcp' ) ) : $this->get( $uuid );
+		if ( false === $inserted ) {
+			$concurrent = $wpdb->get_var( $wpdb->prepare( 'SELECT uuid FROM %i WHERE idempotency_key=%s', Plugin::proposal_table(), $idempotency_key ) );
+			return is_string( $concurrent )
+				? $this->get( $concurrent )
+				: new WP_Error( 'proposal_store_failed', __( 'The proposal could not be stored.', 'wpml-content-mcp' ) );
+		}
+		return $this->get( $uuid );
 	}
 
 	/** @return array<string,mixed>|WP_Error */
 	public function get( string $uuid ): array|WP_Error {
 		global $wpdb;
-		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM ' . Plugin::proposal_table() . ' WHERE uuid=%s', $uuid ), ARRAY_A );
-		return $row ? $this->format( $row ) : new WP_Error( 'proposal_not_found', __( 'Proposal was not found.', 'wpml-content-mcp' ) );
+		if ( ! wp_is_uuid( $uuid ) ) {
+			return new WP_Error( 'proposal_not_found', __( 'Proposal was not found.', 'wpml-content-mcp' ) );
+		}
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE uuid=%s', Plugin::proposal_table(), $uuid ), ARRAY_A );
+		if ( ! $row ) {
+			return new WP_Error( 'proposal_not_found', __( 'Proposal was not found.', 'wpml-content-mcp' ) );
+		}
+		$operation = 'translation' === $row['mode'] ? 'translate' : 'edit';
+		if ( ! $this->policy->allows( $operation, (int) $row['source_post_id'] ) ) {
+			return new WP_Error( 'proposal_not_allowed', __( 'The current user cannot access this proposal.', 'wpml-content-mcp' ) );
+		}
+		$proposal = $this->format( $row );
+		if ( ! is_array( $proposal['payload'] ) || ! isset( $proposal['payload']['segments'] ) || ! is_array( $proposal['payload']['segments'] ) || ! is_array( $proposal['validation'] ) ) {
+			return new WP_Error( 'proposal_corrupt', __( 'The stored proposal is invalid and cannot be used.', 'wpml-content-mcp' ) );
+		}
+		return $proposal;
 	}
 
 	/** @return array<string,mixed>|WP_Error */
@@ -93,6 +113,18 @@ final class ProposalService {
 
 	/** @return array<string,mixed>|WP_Error */
 	public function apply( string $uuid ): array|WP_Error {
+		$proposal = $this->get( $uuid );
+		if ( is_wp_error( $proposal ) || 'applied' === ( $proposal['status'] ?? null ) ) {
+			return $proposal;
+		}
+		return $this->with_content_lock(
+			(int) $proposal['source_post_id'],
+			fn(): array|WP_Error => $this->apply_locked( $uuid )
+		);
+	}
+
+	/** @return array<string,mixed>|WP_Error */
+	private function apply_locked( string $uuid ): array|WP_Error {
 		global $wpdb;
 		$proposal = $this->get( $uuid );
 		if ( is_wp_error( $proposal ) ) {
@@ -121,6 +153,10 @@ final class ProposalService {
 			if ( is_wp_error( $taxonomy_plan ) ) {
 				return $taxonomy_plan;
 			}
+			$taxonomy_check = $this->packages->validate_taxonomies_raw( $proposal['source_post_id'], $taxonomy_plan['taxonomies'] );
+			if ( is_wp_error( $taxonomy_check ) ) {
+				return $taxonomy_check;
+			}
 		}
 		$is_new = false;
 		$target_post_id = (int) ( $proposal['target_post_id'] ?: $proposal['source_post_id'] );
@@ -139,9 +175,17 @@ final class ProposalService {
 		if ( is_wp_error( $before ) ) {
 			return $before;
 		}
+		$audit_ready = $this->audit->begin_mutation( $target_post_id, $before, $uuid );
+		if ( is_wp_error( $audit_ready ) ) {
+			return $audit_ready;
+		}
 		if ( 'translation' === $proposal['mode'] ) {
 			$independent = $this->wpml->make_independent( $target_post_id );
 			if ( is_wp_error( $independent ) ) {
+				$after = $this->packages->capture_snapshot( $target_post_id );
+				if ( ! is_wp_error( $after ) ) {
+					$this->audit->capture_mutation( $target_post_id, $before, $after, $uuid );
+				}
 				return $independent;
 			}
 		}
@@ -149,6 +193,10 @@ final class ProposalService {
 		$status = $is_new ? 'draft' : ( get_post_status( $target_post_id ) ?: 'draft' );
 		$updated = $this->packages->write_segments( $target_post_id, $segments, $status );
 		if ( is_wp_error( $updated ) ) {
+			$after = $this->packages->capture_snapshot( $target_post_id );
+			if ( ! is_wp_error( $after ) ) {
+				$this->audit->capture_mutation( $target_post_id, $before, $after, $uuid );
+			}
 			return $updated;
 		}
 		if ( 'translation' === $proposal['mode'] ) {
@@ -185,6 +233,14 @@ final class ProposalService {
 
 	/** @return array<string,mixed>|WP_Error */
 	public function set_status( int $post_id, string $status ): array|WP_Error {
+		return $this->with_content_lock(
+			$post_id,
+			fn(): array|WP_Error => $this->set_status_locked( $post_id, $status )
+		);
+	}
+
+	/** @return array<string,mixed>|WP_Error */
+	private function set_status_locked( int $post_id, string $status ): array|WP_Error {
 		if ( ! in_array( $status, array( 'draft', 'pending', 'private', 'publish' ), true ) ) {
 			return new WP_Error( 'status_not_allowed', __( 'Status must be draft, pending, private, or publish.', 'wpml-content-mcp' ) );
 		}
@@ -195,6 +251,10 @@ final class ProposalService {
 		$before = $this->packages->capture_snapshot( $post_id );
 		if ( is_wp_error( $before ) ) {
 			return $before;
+		}
+		$audit_ready = $this->audit->begin_mutation( $post_id, $before );
+		if ( is_wp_error( $audit_ready ) ) {
+			return $audit_ready;
 		}
 		$updated = wp_update_post( array( 'ID' => $post_id, 'post_status' => $status ), true );
 		if ( is_wp_error( $updated ) ) {
@@ -217,17 +277,39 @@ final class ProposalService {
 		if ( ! is_array( $record['before'] ) || empty( $record['post_id'] ) ) {
 			return new WP_Error( 'audit_not_restorable', __( 'This audit record has no content snapshot.', 'wpml-content-mcp' ) );
 		}
+		return $this->with_content_lock(
+			(int) $record['post_id'],
+			fn(): array|WP_Error => $this->restore_locked( $audit_uuid )
+		);
+	}
+
+	/** @return array<string,mixed>|WP_Error */
+	private function restore_locked( string $audit_uuid ): array|WP_Error {
+		$record = $this->audit->get( $audit_uuid );
+		if ( is_wp_error( $record ) ) {
+			return $record;
+		}
+		if ( ! is_array( $record['before'] ) || empty( $record['post_id'] ) ) {
+			return new WP_Error( 'audit_not_restorable', __( 'This audit record has no content snapshot.', 'wpml-content-mcp' ) );
+		}
 		$post_id = (int) $record['post_id'];
 		if ( ! $this->policy->allows( 'restore', $post_id ) ) {
 			return new WP_Error( 'operation_not_allowed', __( 'The current user cannot restore this content.', 'wpml-content-mcp' ) );
 		}
 		$restored_status = (string) ( $record['before']['post']['post_status'] ?? '' );
-		if ( in_array( $restored_status, array( 'publish', 'private' ), true ) && ! $this->policy->allows( 'publish', $post_id ) ) {
+		if ( 'trash' === $restored_status ) {
+			return new WP_Error( 'restore_status_not_allowed', __( 'MCP cannot restore content to the trash.', 'wpml-content-mcp' ) );
+		}
+		if ( in_array( $restored_status, array( 'publish', 'private', 'future' ), true ) && ! $this->policy->allows( 'publish', $post_id ) ) {
 			return new WP_Error( 'publish_not_allowed', __( 'Restoring this snapshot requires publish permission.', 'wpml-content-mcp' ) );
 		}
 		$current = $this->packages->capture_snapshot( $post_id );
 		if ( is_wp_error( $current ) ) {
 			return $current;
+		}
+		$audit_ready = $this->audit->begin_mutation( $post_id, $current );
+		if ( is_wp_error( $audit_ready ) ) {
+			return $audit_ready;
 		}
 		$restored = $this->packages->restore_snapshot( $record['before'] );
 		if ( is_wp_error( $restored ) ) {
@@ -240,6 +322,23 @@ final class ProposalService {
 		$this->audit->mark_restored_from( $audit_uuid );
 		$this->audit->capture_mutation( $post_id, $current, $after );
 		return array( 'post_id' => $post_id, 'status' => get_post_status( $post_id ), 'restored_from' => $audit_uuid );
+	}
+
+	/** @return array<string,mixed>|WP_Error */
+	private function with_content_lock( int $post_id, callable $callback ): array|WP_Error {
+		global $wpdb;
+		$original = $this->wpml->original( $post_id );
+		$canonical_id = is_wp_error( $original ) ? $post_id : (int) $original['post_id'];
+		$lock_name = 'wpml_mcp_content_' . substr( hash( 'sha256', (string) $canonical_id ), 0, 32 );
+		$locked = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 0)', $lock_name ) );
+		if ( 1 !== $locked ) {
+			return new WP_Error( 'content_busy', __( 'Another MCP request is changing this WPML content group. Retry after it finishes.', 'wpml-content-mcp' ) );
+		}
+		try {
+			return $callback();
+		} finally {
+			$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock_name ) );
+		}
 	}
 
 	/** @return array{taxonomies:array<string,int[]>,warnings:string[]}|WP_Error */

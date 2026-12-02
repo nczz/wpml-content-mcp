@@ -142,6 +142,9 @@ final class PackageBuilder {
 		$details = $this->wpml->details( $source_id );
 		$segments = $this->segments( $source_id );
 		$target_id = 'translation' === $mode ? $target['target_post_id'] : $source_id;
+		if ( $target_id && 'translation' === $mode && ! $this->policy->allows( 'translate', (int) $target_id ) ) {
+			return new WP_Error( 'target_not_allowed', __( 'The current user cannot access the existing translation target.', 'wpml-content-mcp' ) );
+		}
 		$target_segments = $target_id ? $this->segments( (int) $target_id ) : array();
 		return array(
 			'mode' => $mode,
@@ -165,6 +168,10 @@ final class PackageBuilder {
 		$source = $package['segments'];
 		$errors = array();
 		$warnings = array();
+		$total_bytes = array_sum( array_map( static fn( $value ): int => is_string( $value ) ? strlen( $value ) : 0, $candidate ) );
+		if ( $total_bytes > 10000000 ) {
+			$errors[] = __( 'The combined segment payload exceeds the 10 MB limit.', 'wpml-content-mcp' );
+		}
 		$source_ids = array_keys( $source );
 		$candidate_ids = array_keys( $candidate );
 		sort( $source_ids );
@@ -242,9 +249,15 @@ final class PackageBuilder {
 	/** @param array<string,string> $segments */
 	public function write_segments( int $post_id, array $segments, ?string $status = null ): int|WP_Error {
 		$update = array( 'ID' => $post_id );
+		$allowed_meta = array_flip( $this->translatable_meta_keys( $post_id ) );
 		foreach ( array( 'title' => 'post_title', 'excerpt' => 'post_excerpt', 'content' => 'post_content' ) as $segment => $field ) {
 			if ( array_key_exists( $segment, $segments ) ) {
 				$update[ $field ] = $segments[ $segment ];
+			}
+		}
+		foreach ( $segments as $id => $value ) {
+			if ( str_starts_with( $id, 'meta:' ) && ! isset( $allowed_meta[ substr( $id, 5 ) ] ) ) {
+				return new WP_Error( 'meta_not_allowed', __( 'A metadata segment is no longer editable by the current user.', 'wpml-content-mcp' ) );
 			}
 		}
 		if ( $status ) {
@@ -254,10 +267,11 @@ final class PackageBuilder {
 		if ( is_wp_error( $updated ) ) {
 			return $updated;
 		}
+		$post_type = get_post_type( $post_id );
 		foreach ( $segments as $id => $value ) {
 			if ( str_starts_with( $id, 'meta:' ) ) {
 				$key = substr( $id, 5 );
-				update_post_meta( $post_id, $key, $value );
+				update_post_meta( $post_id, $key, sanitize_meta( $key, $value, 'post', $post_type ?: '' ) );
 				$this->flush_acf_value_cache( $post_id, $key );
 			}
 		}
@@ -295,17 +309,41 @@ final class PackageBuilder {
 		if ( ! $post || $post->post_type !== ( $snapshot['post_type'] ?? null ) ) {
 			return new WP_Error( 'snapshot_target_invalid', __( 'The snapshot target no longer matches the content.', 'wpml-content-mcp' ) );
 		}
-		$result = wp_update_post( array_merge( array( 'ID' => $post_id ), (array) $snapshot['post'] ), true );
+		foreach ( (array) $snapshot['meta'] as $key => $entry ) {
+			if ( ! current_user_can( 'edit_post_meta', $post_id, (string) $key ) ) {
+				return new WP_Error( 'meta_not_allowed', __( 'The current user cannot restore one or more metadata fields.', 'wpml-content-mcp' ) );
+			}
+		}
+		$taxonomy_check = $this->validate_taxonomies_raw( $post_id, (array) $snapshot['taxonomies'] );
+		if ( is_wp_error( $taxonomy_check ) ) {
+			return $taxonomy_check;
+		}
+		$post_data = $snapshot['post'] ?? null;
+		$required_fields = array( 'post_title', 'post_excerpt', 'post_content', 'post_status' );
+		if ( ! is_array( $post_data ) || array_diff( $required_fields, array_keys( $post_data ) ) || array_diff( array_keys( $post_data ), $required_fields ) || array_filter( $post_data, static fn( $value ): bool => ! is_string( $value ) ) ) {
+			return new WP_Error( 'snapshot_invalid', __( 'The stored content snapshot is invalid.', 'wpml-content-mcp' ) );
+		}
+		$result = wp_update_post(
+			array(
+				'ID' => $post_id,
+				'post_title' => $post_data['post_title'],
+				'post_excerpt' => $post_data['post_excerpt'],
+				'post_content' => $post_data['post_content'],
+				'post_status' => $post_data['post_status'],
+			),
+			true
+		);
 		if ( is_wp_error( $result ) ) {
 			return $result;
 		}
 		foreach ( (array) $snapshot['meta'] as $key => $entry ) {
+			$key = (string) $key;
 			if ( ! empty( $entry['exists'] ) ) {
-				update_post_meta( $post_id, (string) $key, $entry['value'] );
+				update_post_meta( $post_id, $key, sanitize_meta( $key, $entry['value'], 'post', $post->post_type ) );
 			} else {
-				delete_post_meta( $post_id, (string) $key );
+				delete_post_meta( $post_id, $key );
 			}
-			$this->flush_acf_value_cache( $post_id, (string) $key );
+			$this->flush_acf_value_cache( $post_id, $key );
 		}
 		if ( ! empty( $snapshot['wpml_duplicate']['exists'] ) ) {
 			update_post_meta( $post_id, '_icl_lang_duplicate_of', $snapshot['wpml_duplicate']['value'] );
@@ -324,7 +362,7 @@ final class PackageBuilder {
 			$out[ $taxonomy ] = array_map(
 				'intval',
 				$wpdb->get_col(
-					$wpdb->prepare( "SELECT tt.term_id FROM {$wpdb->term_relationships} tr JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=%d AND tt.taxonomy=%s ORDER BY tt.term_id", $post_id, $taxonomy )
+					$wpdb->prepare( 'SELECT tt.term_id FROM %i tr JOIN %i tt ON tt.term_taxonomy_id=tr.term_taxonomy_id WHERE tr.object_id=%d AND tt.taxonomy=%s ORDER BY tt.term_id', $wpdb->term_relationships, $wpdb->term_taxonomy, $post_id, $taxonomy )
 				)
 			);
 		}
@@ -332,14 +370,31 @@ final class PackageBuilder {
 	}
 
 	/** @param array<string,int[]> $taxonomies */
+	public function validate_taxonomies_raw( int $post_id, array $taxonomies ): true|WP_Error {
+		$post_type = get_post_type( $post_id );
+		foreach ( $taxonomies as $taxonomy => $term_ids ) {
+			$taxonomy = (string) $taxonomy;
+			$object = get_taxonomy( $taxonomy );
+			if ( ! $object || ! $post_type || ! is_object_in_taxonomy( $post_type, $taxonomy ) ) {
+				return new WP_Error( 'taxonomy_invalid', __( 'A taxonomy does not belong to the target content type.', 'wpml-content-mcp' ) );
+			}
+			if ( ! current_user_can( $object->cap->assign_terms ) ) {
+				return new WP_Error( 'taxonomy_not_allowed', __( 'The current user cannot assign one or more taxonomies.', 'wpml-content-mcp' ) );
+			}
+		}
+		return true;
+	}
+
+	/** @param array<string,int[]> $taxonomies */
 	public function set_taxonomies_raw( int $post_id, array $taxonomies ): true|WP_Error {
+		$validation = $this->validate_taxonomies_raw( $post_id, $taxonomies );
+		if ( is_wp_error( $validation ) ) {
+			return $validation;
+		}
 		$disable_adjustment = static fn(): bool => true;
 		add_filter( 'wpml_disable_term_adjust_id', $disable_adjustment );
 		try {
 			foreach ( $taxonomies as $taxonomy => $term_ids ) {
-				if ( ! taxonomy_exists( (string) $taxonomy ) ) {
-					continue;
-				}
 				$result = wp_set_object_terms( $post_id, array_map( 'intval', (array) $term_ids ), (string) $taxonomy, false );
 				if ( is_wp_error( $result ) ) {
 					return $result;
@@ -388,7 +443,7 @@ final class PackageBuilder {
 		$keys = array();
 		foreach ( $preferences as $key => $preference ) {
 			$key = (string) $key;
-			if ( 2 !== (int) $preference || in_array( $key, $protected, true ) || ! metadata_exists( 'post', $post_id, $key ) ) {
+			if ( 2 !== (int) $preference || in_array( $key, $protected, true ) || ! metadata_exists( 'post', $post_id, $key ) || ! current_user_can( 'edit_post_meta', $post_id, $key ) ) {
 				continue;
 			}
 			$value = get_post_meta( $post_id, $key, true );

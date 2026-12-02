@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPML Content MCP 1.0.0\n"
+"Project-Id-Version: WPML Content MCP 1.0.1\n"
 "Report-Msgid-Bugs-To: https://github.com/nczz/wpml-content-mcp/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T18:00:47+08:00\n"
+"POT-Creation-Date: 2026-12-02T18:30:34+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpml-content-mcp\n"
@@ -133,12 +133,33 @@ msgstr ""
 msgid "Restore the before snapshot of a mutating MCP operation. The restore itself is audited and creates a WordPress revision."
 msgstr ""
 
-#: src/AuditService.php:50
+#: src/AuditService.php:28
+msgid "The operation failed unexpectedly."
+msgstr ""
+
+#: src/AuditService.php:36
+msgid "The operation completed, but its audit record could not be finalized. Do not retry automatically."
+msgstr ""
+
+#: src/AuditService.php:54
+msgid "The mutation has no active audit context."
+msgstr ""
+
+#: src/AuditService.php:70
+msgid "The before snapshot could not be secured, so the content was not changed."
+msgstr ""
+
+#: src/AuditService.php:98
+#: src/AuditService.php:102
 msgid "Audit record was not found."
 msgstr ""
 
-#: src/AuditService.php:53
+#: src/AuditService.php:105
 msgid "The current user cannot access this audit record."
+msgstr ""
+
+#: src/AuditService.php:227
+msgid "The audit log is unavailable, so the operation was not executed."
 msgstr ""
 
 #: src/PackageBuilder.php:35
@@ -157,50 +178,78 @@ msgstr ""
 msgid "Translation is restricted for this content."
 msgstr ""
 
+#: src/PackageBuilder.php:146
+msgid "The current user cannot access the existing translation target."
+msgstr ""
+
 #: src/PackageBuilder.php:173
+msgid "The combined segment payload exceeds the 10 MB limit."
+msgstr ""
+
+#: src/PackageBuilder.php:180
 msgid "Segment IDs must exactly match the package."
 msgstr ""
 
 #. translators: %s: segment identifier.
-#: src/PackageBuilder.php:181
+#: src/PackageBuilder.php:188
 #, php-format
 msgid "Segment %s exceeds the size limit."
 msgstr ""
 
 #. translators: 1: segment identifier, 2: structural warning.
-#: src/PackageBuilder.php:186
+#: src/PackageBuilder.php:193
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: src/PackageBuilder.php:190
+#: src/PackageBuilder.php:197
 msgid "Title cannot be empty."
 msgstr ""
 
-#: src/PackageBuilder.php:227
+#: src/PackageBuilder.php:234
 msgid "Title"
 msgstr ""
 
-#: src/PackageBuilder.php:230
+#: src/PackageBuilder.php:237
 msgid "Excerpt"
 msgstr ""
 
-#: src/PackageBuilder.php:233
-#: src/SettingsPage.php:128
+#: src/PackageBuilder.php:240
+#: src/SettingsPage.php:131
 msgid "Content"
 msgstr ""
 
-#: src/PackageBuilder.php:271
-#: src/PackageBuilder.php:431
+#: src/PackageBuilder.php:260
+msgid "A metadata segment is no longer editable by the current user."
+msgstr ""
+
+#: src/PackageBuilder.php:285
+#: src/PackageBuilder.php:486
 #: src/WpmlGateway.php:44
 msgid "Content was not found."
 msgstr ""
 
-#: src/PackageBuilder.php:296
+#: src/PackageBuilder.php:310
 msgid "The snapshot target no longer matches the content."
 msgstr ""
 
-#: src/PackageBuilder.php:434
+#: src/PackageBuilder.php:314
+msgid "The current user cannot restore one or more metadata fields."
+msgstr ""
+
+#: src/PackageBuilder.php:324
+msgid "The stored content snapshot is invalid."
+msgstr ""
+
+#: src/PackageBuilder.php:379
+msgid "A taxonomy does not belong to the target content type."
+msgstr ""
+
+#: src/PackageBuilder.php:382
+msgid "The current user cannot assign one or more taxonomies."
+msgstr ""
+
+#: src/PackageBuilder.php:489
 msgid "This operation is restricted for the current user or post type."
 msgstr ""
 
@@ -209,77 +258,95 @@ msgid "Audited editing, translation, publishing, and restore abilities for WordP
 msgstr ""
 
 #: src/ProposalService.php:26
-msgid "An idempotency key of at most 100 characters is required."
+msgid "An idempotency key of at most 100 characters without control characters is required."
 msgstr ""
 
 #: src/ProposalService.php:39
 msgid "The proposal failed validation."
 msgstr ""
 
-#: src/ProposalService.php:62
+#: src/ProposalService.php:66
 msgid "The proposal could not be stored."
 msgstr ""
 
-#: src/ProposalService.php:69
+#: src/ProposalService.php:75
+#: src/ProposalService.php:79
 msgid "Proposal was not found."
 msgstr ""
 
-#: src/ProposalService.php:85
+#: src/ProposalService.php:83
+msgid "The current user cannot access this proposal."
+msgstr ""
+
+#: src/ProposalService.php:87
+msgid "The stored proposal is invalid and cannot be used."
+msgstr ""
+
+#: src/ProposalService.php:105
 msgid "Source content changed after this proposal was created."
 msgstr ""
 
-#: src/ProposalService.php:89
+#: src/ProposalService.php:109
 msgid "Target content changed after this proposal was created."
 msgstr ""
 
-#: src/ProposalService.php:103
+#: src/ProposalService.php:135
 msgid "The current user cannot apply this proposal."
 msgstr ""
 
-#: src/ProposalService.php:109
+#: src/ProposalService.php:141
 msgid "Only a proposed item can be applied."
 msgstr ""
 
-#: src/ProposalService.php:116
+#: src/ProposalService.php:148
 msgid "The proposal is stale or invalid."
 msgstr ""
 
-#: src/ProposalService.php:136
+#: src/ProposalService.php:172
 msgid "The current user cannot edit the translation target."
 msgstr ""
 
-#: src/ProposalService.php:177
+#: src/ProposalService.php:225
 msgid "Content changed, but the proposal status could not be stored."
 msgstr ""
 
-#: src/ProposalService.php:189
+#: src/ProposalService.php:245
 msgid "Status must be draft, pending, private, or publish."
 msgstr ""
 
-#: src/ProposalService.php:193
+#: src/ProposalService.php:249
 msgid "The current user cannot set this content status."
 msgstr ""
 
-#: src/ProposalService.php:218
+#: src/ProposalService.php:278
+#: src/ProposalService.php:293
 msgid "This audit record has no content snapshot."
 msgstr ""
 
-#: src/ProposalService.php:222
+#: src/ProposalService.php:297
 msgid "The current user cannot restore this content."
 msgstr ""
 
-#: src/ProposalService.php:226
+#: src/ProposalService.php:301
+msgid "MCP cannot restore content to the trash."
+msgstr ""
+
+#: src/ProposalService.php:304
 msgid "Restoring this snapshot requires publish permission."
 msgstr ""
 
+#: src/ProposalService.php:335
+msgid "Another MCP request is changing this WPML content group. Retry after it finishes."
+msgstr ""
+
 #. translators: 1: target language code, 2: taxonomy slug, 3: term ID.
-#: src/ProposalService.php:263
+#: src/ProposalService.php:362
 #, php-format
 msgid "No %1$s translation exists for %2$s term %3$d."
 msgstr ""
 
 #: src/SettingsPage.php:25
-#: src/SettingsPage.php:116
+#: src/SettingsPage.php:119
 msgid "MCP Audit"
 msgstr ""
 
@@ -357,67 +424,67 @@ msgstr ""
 msgid "Unchecked operations remain available according to the user’s normal WordPress capabilities."
 msgstr ""
 
-#: src/SettingsPage.php:112
+#: src/SettingsPage.php:114
 msgid "You are not allowed to view MCP audit records."
 msgstr ""
 
-#: src/SettingsPage.php:120
+#: src/SettingsPage.php:123
 msgid "← Back"
 msgstr ""
 
-#: src/SettingsPage.php:124
+#: src/SettingsPage.php:127
 msgid "Time (UTC)"
 msgstr ""
 
-#: src/SettingsPage.php:125
+#: src/SettingsPage.php:128
 msgid "Ability"
 msgstr ""
 
-#: src/SettingsPage.php:126
+#: src/SettingsPage.php:129
 msgid "User"
 msgstr ""
 
-#: src/SettingsPage.php:127
+#: src/SettingsPage.php:130
 msgid "Application"
 msgstr ""
 
-#: src/SettingsPage.php:129
+#: src/SettingsPage.php:132
 msgid "Status"
 msgstr ""
 
-#: src/SettingsPage.php:130
+#: src/SettingsPage.php:133
 msgid "Snapshot"
 msgstr ""
 
-#: src/SettingsPage.php:134
+#: src/SettingsPage.php:137
 msgid "Yes"
 msgstr ""
 
-#: src/SettingsPage.php:134
+#: src/SettingsPage.php:137
 msgid "No"
-msgstr ""
-
-#: src/SettingsPage.php:144
-msgctxt "MCP operation"
-msgid "Read"
-msgstr ""
-
-#: src/SettingsPage.php:145
-msgctxt "MCP operation"
-msgid "Edit"
-msgstr ""
-
-#: src/SettingsPage.php:146
-msgctxt "MCP operation"
-msgid "Translate"
 msgstr ""
 
 #: src/SettingsPage.php:147
 msgctxt "MCP operation"
-msgid "Publish"
+msgid "Read"
 msgstr ""
 
 #: src/SettingsPage.php:148
+msgctxt "MCP operation"
+msgid "Edit"
+msgstr ""
+
+#: src/SettingsPage.php:149
+msgctxt "MCP operation"
+msgid "Translate"
+msgstr ""
+
+#: src/SettingsPage.php:150
+msgctxt "MCP operation"
+msgid "Publish"
+msgstr ""
+
+#: src/SettingsPage.php:151
 msgctxt "MCP operation"
 msgid "Restore"
 msgstr ""
@@ -447,21 +514,29 @@ msgid "The WPML translation group has no original element."
 msgstr ""
 
 #: src/WpmlGateway.php:100
-msgid "Source and target languages must differ."
+msgid "Target language has an invalid format."
 msgstr ""
 
 #: src/WpmlGateway.php:103
+msgid "Source and target languages must differ."
+msgstr ""
+
+#: src/WpmlGateway.php:106
 msgid "Target language is inactive, hidden, or unknown."
 msgstr ""
 
-#: src/WpmlGateway.php:113
+#: src/WpmlGateway.php:126
 msgid "A WPML translation job is waiting or in progress."
 msgstr ""
 
-#: src/WpmlGateway.php:121
+#: src/WpmlGateway.php:134
 msgid "WPML could not create the translation."
 msgstr ""
 
-#: src/WpmlGateway.php:135
+#: src/WpmlGateway.php:143
+msgid "WPML cannot safely make this duplicate independent."
+msgstr ""
+
+#: src/WpmlGateway.php:146
 msgid "WPML did not make the duplicate independent."
 msgstr ""

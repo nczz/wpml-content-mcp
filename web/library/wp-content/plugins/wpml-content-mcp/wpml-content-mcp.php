@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WPML Content MCP
  * Description: Audited MCP abilities for editing, translating, publishing, and restoring WordPress content through WPML.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: WPML Content MCP contributors
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
@@ -11,7 +11,7 @@
  * Requires at least: 6.9
  * Requires PHP: 8.2
  * Requires Plugins: mcp-adapter,sitepress-multilingual-cms
-
+ *
  */
 declare(strict_types=1);
 
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const SCHEMA_VERSION = '2';
 const PLUGIN_FILE = __FILE__;
 

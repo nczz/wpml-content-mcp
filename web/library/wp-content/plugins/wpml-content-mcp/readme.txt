@@ -2,9 +2,9 @@
 Contributors: nczz
 Tags: mcp, wpml, translation, ai, audit
 Requires at least: 6.9
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -16,9 +16,9 @@ WPML Content MCP connects MCP-compatible AI agents to WordPress through authenti
 
 The plugin discovers eligible built-in and custom post types dynamically. It follows actual WPML translation groups, creates translations through WPML, handles existing Duplicates, maps translated taxonomy terms, and exposes scalar metadata configured as Translate in WPML.
 
-Every successful or failed tool call is audited. Mutations retain before and after snapshots and can be restored through MCP or the WordPress administration area.
+Every tool call reserves an audit record before execution. Mutations retain before and after snapshots and can be restored through MCP or the WordPress administration area.
 
-Authorization follows normal WordPress capabilities by default. Administrators can add post type, role, user, operation, structure, taxonomy, and metadata restrictions.
+Authorization follows normal WordPress capabilities by default. Administrators can add post type, role, user, operation, structure, taxonomy, and metadata restrictions. Metadata and taxonomy writes also enforce their native WordPress capabilities.
 
 The plugin intentionally exposes no delete or trash operation.
 
@@ -57,6 +57,11 @@ Mutating operations store before and after snapshots and create WordPress revisi
 No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
 
 == Changelog ==
+
+= 1.0.1 =
+
+* Internationalized admin UI, MCP metadata, validation messages, and plugin errors.
+* Added fail-closed audit reservation, proposal authorization, content-group mutation locks, bounded inputs, and native meta/taxonomy capability enforcement.
 
 = 1.0.0 =
 

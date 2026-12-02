@@ -25,7 +25,7 @@ final class WpmlGateway {
 		global $wpdb;
 		$settings = (array) get_option( 'icl_sitepress_settings', array() );
 		$hidden = array_map( 'strval', (array) ( $settings['hidden_languages'] ?? array() ) );
-		$rows = $wpdb->get_results( "SELECT code, english_name, active FROM {$wpdb->prefix}icl_languages ORDER BY english_name", ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT code, english_name, active FROM %i ORDER BY english_name', $wpdb->prefix . 'icl_languages' ), ARRAY_A );
 		return array_map(
 			static fn( array $row ): array => array(
 				'code' => (string) $row['code'],
@@ -96,6 +96,9 @@ final class WpmlGateway {
 	}
 
 	public function validate_target_language( string $source, string $target ): true|WP_Error {
+		if ( ! preg_match( '/^[A-Za-z0-9_-]{2,16}$/', $target ) ) {
+			return new WP_Error( 'target_language_invalid', __( 'Target language has an invalid format.', 'wpml-content-mcp' ) );
+		}
 		if ( $source === $target ) {
 			return new WP_Error( 'same_language', __( 'Source and target languages must differ.', 'wpml-content-mcp' ) );
 		}
@@ -107,8 +110,18 @@ final class WpmlGateway {
 
 	public function conflict( int $source_post_id, ?int $target_post_id, string $target_language ): true|WP_Error {
 		global $wpdb;
-		if ( $target_post_id && $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->prefix . 'icl_translation_status' ) ) ) {
-			$status = $wpdb->get_var( $wpdb->prepare( "SELECT s.status FROM {$wpdb->prefix}icl_translation_status s JOIN {$wpdb->prefix}icl_translations t ON t.translation_id=s.translation_id WHERE t.element_id=%d AND t.element_type LIKE 'post_%%' LIMIT 1", $target_post_id ) );
+		$table = $wpdb->prefix . 'icl_translation_status';
+		$exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
+		if ( $target_post_id && $table === $exists ) {
+			$status = $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT s.status FROM %i s JOIN %i t ON t.translation_id=s.translation_id WHERE t.element_id=%d AND t.element_type LIKE %s LIMIT 1',
+					$table,
+					$wpdb->prefix . 'icl_translations',
+					$target_post_id,
+					'post_%'
+				)
+			);
 			if ( in_array( (int) $status, array( 1, 2 ), true ) ) {
 				return new WP_Error( 'wpml_job_locked', __( 'A WPML translation job is waiting or in progress.', 'wpml-content-mcp' ) );
 			}
@@ -126,12 +139,10 @@ final class WpmlGateway {
 			return true;
 		}
 		global $iclTranslationManagement;
-		if ( is_object( $iclTranslationManagement ) && method_exists( $iclTranslationManagement, 'reset_duplicate_flag' ) ) {
-			$iclTranslationManagement->reset_duplicate_flag( $target_post_id );
-		} else {
-			delete_post_meta( $target_post_id, '_icl_lang_duplicate_of' );
-			do_action( 'wpml_translation_update', array( 'element_id' => $target_post_id, 'type' => 'duplicate_reset' ) );
+		if ( ! is_object( $iclTranslationManagement ) || ! method_exists( $iclTranslationManagement, 'reset_duplicate_flag' ) ) {
+			return new WP_Error( 'wpml_api_unavailable', __( 'WPML cannot safely make this duplicate independent.', 'wpml-content-mcp' ) );
 		}
+		$iclTranslationManagement->reset_duplicate_flag( $target_post_id );
 		return get_post_meta( $target_post_id, '_icl_lang_duplicate_of', true ) ? new WP_Error( 'wpml_duplicate_reset_failed', __( 'WPML did not make the duplicate independent.', 'wpml-content-mcp' ) ) : true;
 	}
 

@@ -61,16 +61,19 @@ New translations remain drafts. Idempotency keys prevent duplicate proposals; so
 
 - Default behavior follows normal WordPress read, edit, and publish capabilities.
 - Settings can add a global post-type allowlist, globally denied operations, role-level denies, user-level denies, protected meta, strict structure mode, and strict taxonomy mapping.
-- Every successful or failed tool execution records the WordPress user, Application Password UUID and name, transport, timestamp, hashed remote address, input summary, result, and error.
+- Every tool execution reserves an audit record before its callback runs. If audit storage is unavailable, the callback is not executed.
+- Completed calls record the WordPress user, Application Password UUID and name, transport, timestamp, hashed remote address, redacted input summary, result, and error.
 - Mutations retain before and after snapshots for content, translatable meta, taxonomies, status, and WPML Duplicate state.
-- Administrators can inspect all records. Other users can inspect their own records and records for content they can edit.
-- Restoring a published or private snapshot also requires normal WordPress publish capability.
+- Application Password identity is visible only to administrators and the user who owns the audit record. Other editors may inspect content snapshots only when they can edit that content.
+- Proposal payloads require current content authorization. Mutations use a database lock for the whole WPML content group and optimistic content hashes.
+- Metadata and taxonomy writes enforce native WordPress meta and taxonomy capabilities in addition to post-edit capability.
+- Restoring a published, private, or scheduled snapshot also requires normal WordPress publish capability.
 
 ## Installation
 
 1. Install and activate WPML Multilingual CMS.
 2. Install and activate MCP Adapter.
-3. Install `wpml-content-mcp-1.0.0.zip`.
+3. Install `wpml-content-mcp-1.0.1.zip`.
 4. Create a dedicated WordPress user with the intended editorial role.
 5. Generate a named Application Password for that user.
 6. Configure the MCP client with `https://example.com/wp-json/wpml-content-mcp/v1/mcp`.
@@ -108,7 +111,7 @@ The active WordPress user locale controls human-readable MCP metadata and messag
 ./scripts/build-release.sh
 ```
 
-The command creates `dist/wpml-content-mcp-1.0.0.zip` and its SHA-256 file. The release archive contains only the plugin.
+The command creates `dist/wpml-content-mcp-1.0.1.zip` and its SHA-256 file. The release archive contains only the plugin.
 
 ## Project policies
 
