@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$PROJECT_ROOT"
+
+bash -n scripts/bootstrap.sh scripts/install-dependencies.sh scripts/build-release.sh scripts/verify.sh
+mapfile -t php_files < <(
+  printf '%s\n' scripts/seed-fixtures.php tests/integration.php tests/policy.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
+  find web/library/wp-content/plugins/wpml-content-mcp -type f -name '*.php' -print
+)
+for file in "${php_files[@]}"; do
+  ddev exec php -l "$file" >/dev/null
+done
+
+./scripts/build-release.sh >/dev/null
+archive="dist/wpml-content-mcp-1.0.0.zip"
+unzip -Z1 "$archive" | grep -q '^wpml-content-mcp/wpml-content-mcp.php$'
+if unzip -Z1 "$archive" | grep -Eq '(^|/)(tests|scripts|\\.git)(/|$)'; then
+  echo 'Release archive contains development-only files.' >&2
+  exit 1
+fi
+
+WP=(ddev wp --path=web/library)
+"${WP[@]}" plugin install "$archive" --force --activate >/dev/null
+"${WP[@]}" eval-file scripts/seed-fixtures.php --user=admin >/dev/null
+"${WP[@]}" eval-file tests/integration.php --user=admin
+"${WP[@]}" eval-file tests/policy.php --user=mcp-editor
+
+initialize='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"verify","version":"1.0"}}}'
+initialized='{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}'
+tools_list='{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+stdio_response="$(
+  printf '%s\n%s\n%s\n' "$initialize" "$initialized" "$tools_list" |
+    "${WP[@]}" mcp-adapter serve --user=admin --server=wpml-content
+)"
+tools_response="$(printf '%s\n' "$stdio_response" | jq -cs 'map(select(.id == 2))[0]')"
+printf '%s' "$tools_response" | jq -e '.result.tools | length == 12' >/dev/null
+printf '%s' "$tools_response" | jq -e '.result.tools | map(.name) | index("wpml-content-restore-audit") != null' >/dev/null
+printf '%s' "$tools_response" | jq -e '.result.tools | map(.name) | all(.[]; ((contains("delete") or contains("trash")) | not))' >/dev/null
+
+"${WP[@]}" user application-password delete mcp-editor --all >/dev/null 2>&1 || true
+password="$("${WP[@]}" user application-password create mcp-editor verify-http --porcelain)"
+headers="$(mktemp)"
+cleanup() {
+  "${WP[@]}" user application-password delete mcp-editor --all >/dev/null 2>&1 || true
+  rm -f "$headers"
+}
+trap cleanup EXIT
+
+url='https://wpml-content-mcp.ddev.site/wp-json/wpml-content-mcp/v1/mcp'
+http_response="$(
+  curl -ksS --fail-with-body -D "$headers" -u "mcp-editor:$password" \
+    -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+    --data "$initialize" "$url"
+)"
+session="$(grep -i '^mcp-session-id:' "$headers" | tail -1 | tr -d '\r' | awk '{print $2}')"
+test -n "$session"
+printf '%s' "$http_response" | jq -e '.result.protocolVersion == "2025-11-25"' >/dev/null
+
+http_headers=(
+  -H 'Content-Type: application/json'
+  -H 'Accept: application/json, text/event-stream'
+  -H "Mcp-Session-Id: $session"
+  -H 'MCP-Protocol-Version: 2025-11-25'
+)
+curl -ksS --fail-with-body -u "mcp-editor:$password" "${http_headers[@]}" --data "$initialized" "$url" >/dev/null
+http_response="$(
+  curl -ksS --fail-with-body -u "mcp-editor:$password" "${http_headers[@]}" --data "$tools_list" "$url"
+)"
+printf '%s' "$http_response" | jq -e '.result.tools | length == 12' >/dev/null
+
+search_call='{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"wpml-content-search","arguments":{"post_type":"mcp_test_item","search":"Fixture","limit":20}}}'
+http_response="$(
+  curl -ksS --fail-with-body -u "mcp-editor:$password" "${http_headers[@]}" --data "$search_call" "$url"
+)"
+printf '%s' "$http_response" | jq -e '.result.isError == false and (.result.structuredContent.items | length >= 1)' >/dev/null
+
+http_audit_count="$(ddev mysql -Nse "SELECT COUNT(*) FROM wp_wpml_content_mcp_audit WHERE transport='http' AND application_password_uuid IS NOT NULL AND application_name='verify-http';")"
+test "$http_audit_count" -ge 1
+
+echo 'PASS: release installs cleanly; STDIO and authenticated HTTP expose 12 audited non-delete tools.'

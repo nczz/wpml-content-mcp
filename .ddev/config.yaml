@@ -1,0 +1,13 @@
+name: wpml-content-mcp
+type: wordpress
+docroot: web/library
+php_version: "8.3"
+webserver_type: nginx-fpm
+xdebug_enabled: false
+database:
+  type: mysql
+  version: "8.4"
+use_dns_when_possible: true
+composer_version: "2"
+web_environment:
+  - WP_ENVIRONMENT_TYPE=local
