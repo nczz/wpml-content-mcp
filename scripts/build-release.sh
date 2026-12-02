@@ -22,6 +22,6 @@ cp LICENSE "$work/wpml-content-mcp/LICENSE"
   cd "$work"
   zip -qr "$PROJECT_ROOT/$archive" wpml-content-mcp
 )
-shasum -a 256 "$archive" | tee "${archive}.sha256"
+( cd "$(dirname "$archive")" && shasum -a 256 "$(basename "$archive")" ) | tee "${archive}.sha256"
 unzip -tq "$archive" >/dev/null
 printf 'Built %s\n' "$archive"
