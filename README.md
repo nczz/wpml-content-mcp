@@ -71,13 +71,15 @@ New translations remain drafts. Idempotency keys prevent duplicate proposals; so
 
 ## Installation
 
-1. Install and activate WPML Multilingual CMS.
-2. Install and activate MCP Adapter.
-3. Install `wpml-content-mcp-1.0.1.zip`.
+1. Install and activate your separately licensed WPML Multilingual CMS plugin.
+2. Install and activate `wpml-content-mcp-1.1.0.zip`.
+3. WPML Content MCP verifies, installs, and activates its checksum-pinned MCP Adapter package automatically. No separate MCP Adapter action or runtime download is required.
 4. Create a dedicated WordPress user with the intended editorial role.
 5. Generate a named Application Password for that user.
 6. Configure the MCP client with `https://example.com/wp-json/wpml-content-mcp/v1/mcp`.
 7. Verify discovery, a draft proposal, apply, audit lookup, and restore before enabling publishing.
+
+If an equal or newer standalone MCP Adapter is already installed, it is reused. A missing, inactive, or older adapter is installed, activated, or upgraded from the verified package shipped inside this release. Activation stops with a stable error if WordPress cannot write to the plugins directory; the product is never left active without its MCP runtime.
 
 ## Local development
 
@@ -111,13 +113,14 @@ The active WordPress user locale controls human-readable MCP metadata and messag
 ./scripts/build-release.sh
 ```
 
-The command creates `dist/wpml-content-mcp-1.0.1.zip` and its SHA-256 file. The release archive contains only the plugin.
+The command creates `dist/wpml-content-mcp-1.1.0.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
 
 ## Project policies
 
 - [Changelog](CHANGELOG.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
+- [Third-party notices](web/library/wp-content/plugins/wpml-content-mcp/THIRD-PARTY-NOTICES.md)
 
 ## License
 

@@ -4,7 +4,7 @@ Tags: mcp, wpml, translation, ai, audit
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.1
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -22,17 +22,19 @@ Authorization follows normal WordPress capabilities by default. Administrators c
 
 The plugin intentionally exposes no delete or trash operation.
 
-WPML Multilingual CMS and MCP Adapter are required but are not bundled.
+WPML Multilingual CMS requires a separate license and installation. The official MCP Adapter package is included and managed automatically.
 
 == Installation ==
 
-1. Install and activate WPML Multilingual CMS.
-2. Install and activate MCP Adapter.
-3. Upload and activate WPML Content MCP.
+1. Install and activate your separately licensed WPML Multilingual CMS plugin.
+2. Upload and activate WPML Content MCP.
+3. WPML Content MCP verifies, installs, and activates its pinned MCP Adapter package automatically.
 4. Create a dedicated WordPress user with the intended editorial role.
 5. Generate a named Application Password for that user.
 6. Connect the MCP client to `/wp-json/wpml-content-mcp/v1/mcp` over HTTPS.
 7. Verify discovery, a draft proposal, apply, audit lookup, and restore before enabling publishing.
+
+No runtime download or separate MCP Adapter action is required. If WordPress cannot write to the plugins directory, activation stops instead of leaving the product active without its MCP runtime.
 
 == Frequently Asked Questions ==
 
@@ -57,6 +59,11 @@ Mutating operations store before and after snapshots and create WordPress revisi
 No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
 
 == Changelog ==
+
+= 1.1.0 =
+
+* Bundled the checksum-pinned official MCP Adapter package.
+* Added automatic MCP Adapter installation, activation, version enforcement, repair, and dependency verification.
 
 = 1.0.1 =
 

@@ -12,3 +12,5 @@ web/library/wp-content/mu-plugins/*
 !web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
 web/library/wp-content/plugins/*
 !web/library/wp-content/plugins/wpml-content-mcp/
+web/library/wp-content/plugins/wpml-content-mcp/dependencies/
+web/library/wp-content/plugins/wpml-content-mcp/LICENSE

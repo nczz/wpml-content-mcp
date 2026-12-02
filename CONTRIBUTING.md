@@ -27,6 +27,7 @@ WPML is proprietary and must never be committed, attached to an issue, or includ
 - Do not weaken audit snapshots, optimistic concurrency, translation locks, or restore behavior.
 - Wrap human-readable strings in WordPress gettext functions using the `wpml-content-mcp` text domain; never translate tool names, JSON keys, enum values, audit statuses, or error codes.
 - Do not commit credentials, Application Passwords, customer data, licensed dependencies, generated WordPress files, or DDEV runtime state.
+- MCP Adapter updates must change `dependencies.json`, its pinned SHA-256, the third-party notice, and clean-install verification together.
 
 ## Pull requests
 

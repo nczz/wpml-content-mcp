@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: WPML Content MCP 1.0.1\n"
+"Project-Id-Version: WPML Content MCP 1.1.0\n"
 "Report-Msgid-Bugs-To: https://github.com/nczz/wpml-content-mcp/issues\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-02T18:30:34+08:00\n"
+"POT-Creation-Date: 2026-12-02T18:46:44+08:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wpml-content-mcp\n"
@@ -162,6 +162,48 @@ msgstr ""
 msgid "The audit log is unavailable, so the operation was not executed."
 msgstr ""
 
+#: src/DependencyManager.php:27
+msgid "The current user cannot install the required MCP Adapter package."
+msgstr ""
+
+#: src/DependencyManager.php:35
+msgid "The managed MCP Adapter version could not be verified."
+msgstr ""
+
+#: src/DependencyManager.php:46
+msgid "MCP Adapter was installed but could not be activated."
+msgstr ""
+
+#: src/DependencyManager.php:82
+msgid "WPML Content MCP could not prepare its managed MCP Adapter runtime. Reactivate WPML Content MCP after confirming that WordPress can write to the plugins directory."
+msgstr ""
+
+#: src/DependencyManager.php:83
+msgid "WPML Content MCP is waiting for its managed MCP Adapter runtime."
+msgstr ""
+
+#: src/DependencyManager.php:116
+#: src/DependencyManager.php:126
+msgid "The MCP Adapter dependency manifest is invalid."
+msgstr ""
+
+#: src/DependencyManager.php:136
+msgid "The verified MCP Adapter package is missing from this release."
+msgstr ""
+
+#: src/DependencyManager.php:140
+msgid "The bundled MCP Adapter package failed integrity verification."
+msgstr ""
+
+#: src/DependencyManager.php:147
+msgid "The bundled MCP Adapter package could not be prepared for installation."
+msgstr ""
+
+#: src/DependencyManager.php:155
+#: src/DependencyManager.php:158
+msgid "The bundled MCP Adapter package could not be installed."
+msgstr ""
+
 #: src/PackageBuilder.php:35
 msgid "This post type is unavailable for the current user."
 msgstr ""
@@ -215,7 +257,7 @@ msgid "Excerpt"
 msgstr ""
 
 #: src/PackageBuilder.php:240
-#: src/SettingsPage.php:131
+#: src/SettingsPage.php:137
 msgid "Content"
 msgstr ""
 
@@ -253,7 +295,17 @@ msgstr ""
 msgid "This operation is restricted for the current user or post type."
 msgstr ""
 
-#: src/Plugin.php:52
+#. translators: %s: stable dependency error code.
+#: src/Plugin.php:30
+#, php-format
+msgid "MCP Adapter setup failed (%s). WPML Content MCP was not activated."
+msgstr ""
+
+#: src/Plugin.php:33
+msgid "Dependency setup failed"
+msgstr ""
+
+#: src/Plugin.php:67
 msgid "Audited editing, translation, publishing, and restore abilities for WordPress content managed by WPML."
 msgstr ""
 
@@ -346,7 +398,7 @@ msgid "No %1$s translation exists for %2$s term %3$d."
 msgstr ""
 
 #: src/SettingsPage.php:25
-#: src/SettingsPage.php:119
+#: src/SettingsPage.php:125
 msgid "MCP Audit"
 msgstr ""
 
@@ -358,133 +410,165 @@ msgstr ""
 msgid "Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash."
 msgstr ""
 
-#: src/SettingsPage.php:41
-msgid "Global policy"
+#: src/SettingsPage.php:40
+msgid "Runtime dependencies"
+msgstr ""
+
+#: src/SettingsPage.php:42
+msgid "WPML Multilingual CMS"
+msgstr ""
+
+#: src/SettingsPage.php:42
+msgid "Not active"
+msgstr ""
+
+#: src/SettingsPage.php:42
+msgid "Licensed prerequisite"
 msgstr ""
 
 #: src/SettingsPage.php:43
-msgid "Restrict MCP to the selected post types"
+msgid "MCP Adapter"
 msgstr ""
 
-#: src/SettingsPage.php:44
-msgid "Allowed post types"
+#: src/SettingsPage.php:43
+msgid "Not installed"
+msgstr ""
+
+#: src/SettingsPage.php:43
+msgid "Managed automatically and ready"
+msgstr ""
+
+#: src/SettingsPage.php:43
+msgid "Automatic repair pending"
+msgstr ""
+
+#: src/SettingsPage.php:47
+msgid "Global policy"
 msgstr ""
 
 #: src/SettingsPage.php:49
-msgid "Globally disabled operations"
+msgid "Restrict MCP to the selected post types"
 msgstr ""
 
-#: src/SettingsPage.php:51
-msgid "Translation safety"
-msgstr ""
-
-#: src/SettingsPage.php:52
-msgid "Warn and audit structural changes"
-msgstr ""
-
-#: src/SettingsPage.php:53
-msgid "Reject structural changes"
+#: src/SettingsPage.php:50
+msgid "Allowed post types"
 msgstr ""
 
 #: src/SettingsPage.php:55
-msgid "Reject translations when a translated taxonomy term is missing"
+msgid "Globally disabled operations"
 msgstr ""
 
-#: src/SettingsPage.php:56
-msgid "Protected post meta keys"
+#: src/SettingsPage.php:57
+msgid "Translation safety"
 msgstr ""
 
 #: src/SettingsPage.php:58
-msgid "Whitespace or comma separated. These keys are never exposed as translatable segments."
+msgid "Warn and audit structural changes"
 msgstr ""
 
 #: src/SettingsPage.php:59
-msgid "Role restrictions"
+msgid "Reject structural changes"
 msgstr ""
 
-#: src/SettingsPage.php:60
-msgid "Checked values are denied for that role. Restrictions from multiple roles are combined."
+#: src/SettingsPage.php:61
+msgid "Reject translations when a translated taxonomy term is missing"
+msgstr ""
+
+#: src/SettingsPage.php:62
+msgid "Protected post meta keys"
 msgstr ""
 
 #: src/SettingsPage.php:64
-#: src/SettingsPage.php:87
-msgid "Denied operations"
+msgid "Whitespace or comma separated. These keys are never exposed as translatable segments."
+msgstr ""
+
+#: src/SettingsPage.php:65
+msgid "Role restrictions"
 msgstr ""
 
 #: src/SettingsPage.php:66
-#: src/SettingsPage.php:88
+msgid "Checked values are denied for that role. Restrictions from multiple roles are combined."
+msgstr ""
+
+#: src/SettingsPage.php:70
+#: src/SettingsPage.php:93
+msgid "Denied operations"
+msgstr ""
+
+#: src/SettingsPage.php:72
+#: src/SettingsPage.php:94
 msgid "Denied post types"
 msgstr ""
 
-#: src/SettingsPage.php:85
+#: src/SettingsPage.php:91
 msgid "WPML Content MCP restrictions"
 msgstr ""
 
-#: src/SettingsPage.php:86
+#: src/SettingsPage.php:92
 msgid "Unchecked operations remain available according to the user’s normal WordPress capabilities."
 msgstr ""
 
-#: src/SettingsPage.php:114
+#: src/SettingsPage.php:120
 msgid "You are not allowed to view MCP audit records."
 msgstr ""
 
-#: src/SettingsPage.php:123
+#: src/SettingsPage.php:129
 msgid "← Back"
 msgstr ""
 
-#: src/SettingsPage.php:127
+#: src/SettingsPage.php:133
 msgid "Time (UTC)"
 msgstr ""
 
-#: src/SettingsPage.php:128
+#: src/SettingsPage.php:134
 msgid "Ability"
 msgstr ""
 
-#: src/SettingsPage.php:129
+#: src/SettingsPage.php:135
 msgid "User"
 msgstr ""
 
-#: src/SettingsPage.php:130
+#: src/SettingsPage.php:136
 msgid "Application"
 msgstr ""
 
-#: src/SettingsPage.php:132
+#: src/SettingsPage.php:138
 msgid "Status"
 msgstr ""
 
-#: src/SettingsPage.php:133
+#: src/SettingsPage.php:139
 msgid "Snapshot"
 msgstr ""
 
-#: src/SettingsPage.php:137
+#: src/SettingsPage.php:143
 msgid "Yes"
 msgstr ""
 
-#: src/SettingsPage.php:137
+#: src/SettingsPage.php:143
 msgid "No"
 msgstr ""
 
-#: src/SettingsPage.php:147
+#: src/SettingsPage.php:153
 msgctxt "MCP operation"
 msgid "Read"
 msgstr ""
 
-#: src/SettingsPage.php:148
+#: src/SettingsPage.php:154
 msgctxt "MCP operation"
 msgid "Edit"
 msgstr ""
 
-#: src/SettingsPage.php:149
+#: src/SettingsPage.php:155
 msgctxt "MCP operation"
 msgid "Translate"
 msgstr ""
 
-#: src/SettingsPage.php:150
+#: src/SettingsPage.php:156
 msgctxt "MCP operation"
 msgid "Publish"
 msgstr ""
 
-#: src/SettingsPage.php:151
+#: src/SettingsPage.php:157
 msgctxt "MCP operation"
 msgid "Restore"
 msgstr ""

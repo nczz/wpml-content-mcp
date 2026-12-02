@@ -36,6 +36,12 @@ final class SettingsPage {
 		<div class="wrap">
 			<h1>WPML Content MCP</h1>
 			<p><?php esc_html_e( 'Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash.', 'wpml-content-mcp' ); ?></p>
+			<?php $dependency = DependencyManager::status(); ?>
+			<h2><?php esc_html_e( 'Runtime dependencies', 'wpml-content-mcp' ); ?></h2>
+			<table class="widefat striped"><tbody>
+				<tr><th><?php esc_html_e( 'WPML Multilingual CMS', 'wpml-content-mcp' ); ?></th><td><?php echo defined( 'ICL_SITEPRESS_VERSION' ) ? esc_html( ICL_SITEPRESS_VERSION ) : esc_html__( 'Not active', 'wpml-content-mcp' ); ?></td><td><?php esc_html_e( 'Licensed prerequisite', 'wpml-content-mcp' ); ?></td></tr>
+				<tr><th><?php esc_html_e( 'MCP Adapter', 'wpml-content-mcp' ); ?></th><td><?php echo esc_html( $dependency['version'] ?? __( 'Not installed', 'wpml-content-mcp' ) ); ?></td><td><?php echo esc_html( $dependency['ready'] ? __( 'Managed automatically and ready', 'wpml-content-mcp' ) : __( 'Automatic repair pending', 'wpml-content-mcp' ) ); ?></td></tr>
+			</tbody></table>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'wpml_content_mcp' ); ?>
 				<h2><?php esc_html_e( 'Global policy', 'wpml-content-mcp' ); ?></h2>

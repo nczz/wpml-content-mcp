@@ -6,7 +6,7 @@ cd "$PROJECT_ROOT"
 
 bash -n scripts/bootstrap.sh scripts/install-dependencies.sh scripts/build-release.sh scripts/update-pot.sh scripts/verify.sh
 mapfile -t php_files < <(
-  printf '%s\n' scripts/seed-fixtures.php tests/i18n.php tests/integration.php tests/policy.php tests/security.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
+  printf '%s\n' scripts/seed-fixtures.php tests/dependencies.php tests/i18n.php tests/integration.php tests/policy.php tests/security.php web/library/wp-content/mu-plugins/wpml-content-mcp-test-fixtures.php
   find web/library/wp-content/plugins/wpml-content-mcp -type f -name '*.php' -print
 )
 for file in "${php_files[@]}"; do
@@ -30,6 +30,10 @@ archive_listing="$(mktemp)"
 unzip -Z1 "$archive" > "$archive_listing"
 grep -q '^wpml-content-mcp/wpml-content-mcp.php$' "$archive_listing"
 grep -q '^wpml-content-mcp/languages/wpml-content-mcp.pot$' "$archive_listing"
+dependency_package="$(jq -er '.mcp_adapter.package' web/library/wp-content/plugins/wpml-content-mcp/dependencies.json)"
+dependency_sha256="$(jq -er '.mcp_adapter.sha256' web/library/wp-content/plugins/wpml-content-mcp/dependencies.json)"
+grep -q "^wpml-content-mcp/$dependency_package$" "$archive_listing"
+test "$(unzip -p "$archive" "wpml-content-mcp/$dependency_package" | shasum -a 256 | awk '{print $1}')" = "$dependency_sha256"
 if grep -Eq '(^|/)(tests|scripts|\.git)(/|$)' "$archive_listing"; then
   rm -f "$archive_listing"
   echo 'Release archive contains development-only files.' >&2
@@ -38,7 +42,18 @@ fi
 rm -f "$archive_listing"
 
 WP=(ddev wp --path=web/library)
+"${WP[@]}" plugin deactivate wpml-content-mcp mcp-adapter >/dev/null 2>&1 || true
+adapter_count="$("${WP[@]}" eval 'echo file_exists( WP_PLUGIN_DIR . "/mcp-adapter/mcp-adapter.php" ) ? "1" : "0";')"
+if [[ "$adapter_count" -gt 0 ]]; then
+  "${WP[@]}" plugin delete mcp-adapter >/dev/null
+fi
+adapter_count="$("${WP[@]}" eval 'echo file_exists( WP_PLUGIN_DIR . "/mcp-adapter/mcp-adapter.php" ) ? "1" : "0";')"
+if [[ "$adapter_count" -ne 0 ]]; then
+  echo 'Standalone MCP Adapter remained installed before the clean-install test.' >&2
+  exit 1
+fi
 "${WP[@]}" plugin install "$archive" --force --activate >/dev/null
+"${WP[@]}" eval-file tests/dependencies.php --user=admin
 "${WP[@]}" eval-file scripts/seed-fixtures.php --user=admin >/dev/null
 "${WP[@]}" eval-file tests/i18n.php --user=admin
 "${WP[@]}" eval-file tests/integration.php --user=admin

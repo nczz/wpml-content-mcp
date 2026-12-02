@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-02
+
+### Added
+
+- A checksum-pinned MCP Adapter package in every release archive.
+- Automatic MCP Adapter installation, minimum-version enforcement, activation, and administrator repair.
+- Dependency status in the plugin settings and a clean-install dependency regression test.
+
+### Changed
+
+- WPML remains the only operator-provided prerequisite; MCP Adapter no longer requires a separate installation step.
+
 ## [1.0.1] - 2026-12-02
 
 ### Added
@@ -30,5 +42,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.1.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.0
 [1.0.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.0

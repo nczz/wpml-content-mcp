@@ -9,6 +9,9 @@ final class Plugin {
 		add_filter( 'mcp_adapter_create_default_server', '__return_false' );
 		add_action( 'init', array( self::class, 'load_textdomain' ), 0 );
 		add_action( 'plugins_loaded', array( self::class, 'maybe_upgrade' ), 20 );
+		add_action( 'admin_init', array( DependencyManager::class, 'repair' ), 1 );
+		add_action( 'admin_notices', array( DependencyManager::class, 'admin_notice' ) );
+		add_action( 'network_admin_notices', array( DependencyManager::class, 'admin_notice' ) );
 		add_action( 'wp_abilities_api_categories_init', array( Abilities::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( Abilities::class, 'register' ) );
 		add_action( 'mcp_adapter_init', array( self::class, 'register_mcp_server' ) );
@@ -19,14 +22,26 @@ final class Plugin {
 		load_plugin_textdomain( 'wpml-content-mcp', false, dirname( plugin_basename( PLUGIN_FILE ) ) . '/languages' );
 	}
 
-	public static function activate(): void {
+	public static function activate( bool $network_wide = false ): void {
+		$dependency = DependencyManager::ensure( $network_wide );
+		if ( is_wp_error( $dependency ) ) {
+			deactivate_plugins( plugin_basename( PLUGIN_FILE ), true, $network_wide );
+			/* translators: %s: stable dependency error code. */
+			$message = sprintf( __( 'MCP Adapter setup failed (%s). WPML Content MCP was not activated.', 'wpml-content-mcp' ), $dependency->get_error_code() );
+			wp_die(
+				esc_html( $message ),
+				esc_html__( 'Dependency setup failed', 'wpml-content-mcp' ),
+				array( 'back_link' => true )
+			);
+		}
 		self::create_schema();
 		update_option( 'wpml_content_mcp_schema_version', SCHEMA_VERSION, false );
 	}
 
 	public static function maybe_upgrade(): void {
 		if ( SCHEMA_VERSION !== get_option( 'wpml_content_mcp_schema_version' ) ) {
-			self::activate();
+			self::create_schema();
+			update_option( 'wpml_content_mcp_schema_version', SCHEMA_VERSION, false );
 		}
 	}
 
