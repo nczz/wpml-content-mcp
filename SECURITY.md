@@ -4,9 +4,9 @@
 
 | Version | Supported |
 |---|---|
+| 1.1.x | Yes |
 | 1.0.x | Yes |
 | Earlier versions | No |
-
 ## Reporting a vulnerability
 
 Do not disclose vulnerabilities in a public issue.

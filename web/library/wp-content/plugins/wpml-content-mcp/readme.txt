@@ -26,15 +26,23 @@ WPML Multilingual CMS requires a separate license and installation. The official
 
 == Installation ==
 
-1. Install and activate your separately licensed WPML Multilingual CMS plugin.
-2. Upload and activate WPML Content MCP.
-3. WPML Content MCP verifies, installs, and activates its pinned MCP Adapter package automatically.
-4. Create a dedicated WordPress user with the intended editorial role.
-5. Generate a named Application Password for that user.
-6. Connect the MCP client to `/wp-json/wpml-content-mcp/v1/mcp` over HTTPS.
-7. Verify discovery, a draft proposal, apply, audit lookup, and restore before enabling publishing.
+1. Download the latest release ZIP and matching SHA-256 from https://github.com/nczz/wpml-content-mcp/releases/latest and verify the checksum.
+2. Install and activate your separately licensed WPML Multilingual CMS plugin.
+3. Under Plugins > Add New Plugin > Upload Plugin, upload and activate WPML Content MCP.
+4. Under Settings > WPML Content MCP, confirm that the managed MCP Adapter is ready.
+5. Configure intended post types, taxonomies, and scalar custom fields as translatable in WPML.
+6. Create a dedicated, least-privileged WordPress user and generate a named Application Password under Users > Profile.
+7. Restrict allowed post types and operations under Settings > WPML Content MCP. Keep publishing disabled during initial validation.
+8. Connect the MCP client to https://YOUR-HOST/wp-json/wpml-content-mcp/v1/mcp over HTTPS using the dedicated username and Application Password as HTTP Basic credentials.
+9. Verify read-only discovery, then use a disposable draft to test proposal, apply, audit, and restore before enabling publishing.
 
 No runtime download or separate MCP Adapter action is required. If WordPress cannot write to the plugins directory, activation stops instead of leaving the product active without its MCP runtime.
+
+Full setup, Claude Code, Codex, troubleshooting, and rollback instructions:
+https://github.com/nczz/wpml-content-mcp/blob/main/docs/INSTALLATION.md
+
+Copy-paste installation instruction for an operations-capable agent:
+https://github.com/nczz/wpml-content-mcp/blob/main/docs/AGENT-INSTALL.md
 
 == Frequently Asked Questions ==
 

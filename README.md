@@ -11,6 +11,7 @@ The plugin contains no site-specific post IDs, post types, languages, field name
 - WPML Multilingual CMS
 - MCP Adapter 0.7.2 or a compatible release
 - HTTPS for remote Application Password authentication
+- WordPress Application Passwords enabled for the dedicated MCP user
 
 WPML is a licensed dependency and is not distributed by this repository.
 
@@ -71,15 +72,49 @@ New translations remain drafts. Idempotency keys prevent duplicate proposals; so
 
 ## Installation
 
-1. Install and activate your separately licensed WPML Multilingual CMS plugin.
-2. Install and activate `wpml-content-mcp-1.1.0.zip`.
-3. WPML Content MCP verifies, installs, and activates its checksum-pinned MCP Adapter package automatically. No separate MCP Adapter action or runtime download is required.
-4. Create a dedicated WordPress user with the intended editorial role.
-5. Generate a named Application Password for that user.
-6. Configure the MCP client with `https://example.com/wp-json/wpml-content-mcp/v1/mcp`.
-7. Verify discovery, a draft proposal, apply, audit lookup, and restore before enabling publishing.
+Setup has three required parts. Complete them in order.
 
-If an equal or newer standalone MCP Adapter is already installed, it is reused. A missing, inactive, or older adapter is installed, activated, or upgraded from the verified package shipped inside this release. Activation stops with a stable error if WordPress cannot write to the plugins directory; the product is never left active without its MCP runtime.
+### 1. Install the WordPress plugins
+
+1. Confirm WordPress 6.9+, PHP 8.2+, HTTPS, and permission to install plugins.
+2. Install and activate your separately licensed WPML Multilingual CMS plugin.
+3. Download the latest WPML Content MCP ZIP and matching SHA-256 file from [GitHub Releases](https://github.com/nczz/wpml-content-mcp/releases/latest), then verify the checksum.
+4. Upload and activate the ZIP through **Plugins > Add New Plugin > Upload Plugin**.
+5. Open **Settings > WPML Content MCP** and confirm that WPML is active and MCP Adapter reports **Managed automatically and ready**.
+
+WPML Content MCP installs or upgrades its bundled, checksum-verified MCP Adapter automatically. If WordPress cannot write to the plugins directory, activation stops instead of leaving a partial runtime.
+
+### 2. Enable and restrict WordPress access
+
+1. In WPML, configure the intended post types and taxonomies as translatable. Mark only intended scalar custom fields as **Translate**.
+2. Create a dedicated, least-privileged WordPress user for the agent.
+3. Under **Settings > WPML Content MCP**, restrict post types and operations, protect sensitive meta keys, and keep **Publish** disabled during initial validation.
+4. Add user-specific denies on the dedicated user's profile when needed.
+5. Confirm Application Passwords are enabled by the host and security plugins.
+6. While signed in as the dedicated user, create a named password under **Users > Profile > Application Passwords**. This is an API credential, not the user's login password.
+
+### 3. Connect the Agent MCP client
+
+1. Configure a Streamable HTTP MCP server named `wpml-content`.
+2. Use endpoint `https://YOUR-WORDPRESS-HOST/wp-json/wpml-content-mcp/v1/mcp`.
+3. Authenticate with HTTP Basic authentication: the dedicated WordPress username plus its Application Password.
+4. Store the credential in an environment variable, dynamic header helper, or OS secret store. Do not commit it to the project.
+5. Start with `wpml-content-list-post-types` and `wpml-content-list-languages`; these are read-only and show the authenticated user's visible scope.
+
+Client-specific commands and configuration:
+
+- [Claude Code and Codex setup](docs/INSTALLATION.md#4-endpoint-and-authentication)
+- [Copy-paste installation instruction for Claude Code, Codex, or another operations-capable agent](docs/AGENT-INSTALL.md)
+
+### 4. Verify before production use
+
+Keep mutation and publishing operations disabled until read-only discovery matches the intended scope. Then use a disposable draft to test:
+
+`search/get → prepare → create proposal → validate → human review → apply → audit → restore`
+
+Inspect the resulting records under **Tools > MCP Audit**. Enable publishing only after the recovery test succeeds and only when the dedicated role requires it. New translations remain drafts, and no delete or trash tool exists.
+
+For WordPress Admin and WP-CLI installation, client configuration, acceptance checks, troubleshooting, updates, and rollback, follow the complete [installation and usage guide](docs/INSTALLATION.md).
 
 ## Local development
 

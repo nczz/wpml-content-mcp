@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Documentation
+
+- Added a production installation and usage guide covering WordPress, WPML, Claude Code, Codex, acceptance checks, troubleshooting, and rollback.
+- Added a copy-paste instruction that an operations-capable agent can follow to install and configure the plugin without exposing credentials or mutating production content during setup.
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
