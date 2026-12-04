@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [1.1.3] - 2026-12-04
+
+### Fixed
+
+- Retain a legacy Read deny shadow when Read is explicitly disabled so an emergency rollback to 1.1.1 cannot broaden access.
+- Verify upgrade and rollback permission equivalence for Read-enabled, Read-disabled, and all-disabled policies.
+
 ## [1.1.2] - 2026-12-04
 
 ### Added
@@ -79,6 +86,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.1.3]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.3
 [1.1.2]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.1
 [1.1.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.0

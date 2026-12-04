@@ -30,17 +30,17 @@ final class Policy {
 
 	public static function legacy_settings_pending(): bool {
 		$stored = get_option( self::OPTION, null );
-		return is_array( $stored ) && ! array_key_exists( 'read_enabled', $stored );
+		return is_array( $stored ) && self::normalize_legacy_settings( $stored ) !== $stored;
 	}
 
-	/** Convert the 1.1.0/1.1.1 inverse Read value without changing effective access. */
+	/** Normalize 1.1.0-1.1.2 Read storage without changing effective access. */
 	public static function migrate_legacy_settings(): bool {
 		$stored = get_option( self::OPTION, null );
-		if ( ! is_array( $stored ) || array_key_exists( 'read_enabled', $stored ) ) {
+		if ( ! is_array( $stored ) ) {
 			return true;
 		}
 		$migrated = self::normalize_legacy_settings( $stored );
-		if ( update_option( self::OPTION, $migrated ) ) {
+		if ( $migrated === $stored || update_option( self::OPTION, $migrated ) ) {
 			return true;
 		}
 		return get_option( self::OPTION, array() ) === $migrated;
@@ -54,7 +54,11 @@ final class Policy {
 		} else {
 			$settings['read_enabled'] = ! empty( $settings['read_enabled'] );
 		}
-		$settings['disabled_operations'] = array_values( array_diff( $disabled, array( 'read' ) ) );
+		$disabled = array_values( array_diff( $disabled, array( 'read' ) ) );
+		if ( ! $settings['read_enabled'] ) {
+			array_unshift( $disabled, 'read' );
+		}
+		$settings['disabled_operations'] = $disabled;
 		return $settings;
 	}
 
@@ -182,10 +186,14 @@ final class Policy {
 		}
 		$disabled_operations = array_values( array_intersect( self::OPERATIONS, array_map( 'sanitize_key', (array) ( $input['disabled_operations'] ?? array() ) ) ) );
 		$disabled_operations = array_values( array_diff( $disabled_operations, array( 'read' ) ) );
+		$read_enabled = ! array_key_exists( 'read_enabled', $input ) || ! empty( $input['read_enabled'] );
+		if ( ! $read_enabled ) {
+			array_unshift( $disabled_operations, 'read' );
+		}
 		$clean = array(
 			'restrict_post_types' => ! empty( $input['restrict_post_types'] ),
 			'post_types' => array_values( array_intersect( $post_types, array_map( 'sanitize_key', (array) ( $input['post_types'] ?? array() ) ) ) ),
-			'read_enabled' => ! array_key_exists( 'read_enabled', $input ) || ! empty( $input['read_enabled'] ),
+			'read_enabled' => $read_enabled,
 			'disabled_operations' => $disabled_operations,
 			'role_restrictions' => array(),
 			'protected_meta_keys' => array_values( array_filter( array_map( 'sanitize_key', (array) $protected_meta ) ) ),

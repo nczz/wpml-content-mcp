@@ -4,7 +4,7 @@ Tags: mcp, wpml, translation, ai, audit
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -67,6 +67,11 @@ Mutating operations store before and after snapshots and create WordPress revisi
 No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
 
 == Changelog ==
+
+= 1.1.3 =
+
+* Retained a rollback-compatible Read deny shadow alongside the explicit setting.
+* Added regression coverage proving Read permissions remain equivalent after rollback to 1.1.1.
 
 = 1.1.2 =
 
