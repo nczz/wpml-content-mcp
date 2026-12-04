@@ -32,10 +32,18 @@ final class SettingsPage {
 		$settings = $this->policy->settings();
 		$post_types = $this->policy->supported_post_types();
 		$roles = get_editable_roles();
+		$disabled_operations = array_values( array_intersect( Policy::OPERATIONS, (array) $settings['disabled_operations'] ) );
+		$read_disabled = in_array( 'read', $disabled_operations, true );
+		$all_operations_disabled = count( $disabled_operations ) === count( Policy::OPERATIONS );
 		?>
 		<div class="wrap">
 			<h1>WPML Content MCP</h1>
 			<p><?php esc_html_e( 'Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash.', 'wpml-content-mcp' ); ?></p>
+			<?php if ( $all_operations_disabled ) : ?>
+				<div class="notice notice-error inline"><p><?php esc_html_e( 'All MCP operations are disabled. Authenticated clients can connect, but no content operation can succeed.', 'wpml-content-mcp' ); ?></p></div>
+			<?php elseif ( $read_disabled ) : ?>
+				<div class="notice notice-warning inline"><p><?php esc_html_e( 'MCP read access is disabled. Authenticated clients can connect, but search and get cannot return content.', 'wpml-content-mcp' ); ?></p></div>
+			<?php endif; ?>
 			<?php $dependency = DependencyManager::status(); ?>
 			<h2><?php esc_html_e( 'Runtime dependencies', 'wpml-content-mcp' ); ?></h2>
 			<table class="widefat striped"><tbody>
@@ -52,8 +60,13 @@ final class SettingsPage {
 					<label><input type="checkbox" name="<?php echo esc_attr( Policy::OPTION ); ?>[post_types][]" value="<?php echo esc_attr( $name ); ?>" <?php checked( in_array( $name, (array) $settings['post_types'], true ) ); ?>> <?php echo esc_html( $object->labels->singular_name ?: $object->label ); ?> <code><?php echo esc_html( $name ); ?></code></label><br>
 				<?php endforeach; ?>
 				</fieldset>
-				<h3><?php esc_html_e( 'Globally disabled operations', 'wpml-content-mcp' ); ?></h3>
-				<?php $this->operation_checkboxes( Policy::OPTION . '[disabled_operations]', (array) $settings['disabled_operations'] ); ?>
+				<h3><?php esc_html_e( 'Read availability', 'wpml-content-mcp' ); ?></h3>
+				<input type="hidden" name="<?php echo esc_attr( Policy::OPTION ); ?>[read_enabled]" value="0">
+				<label><input type="checkbox" name="<?php echo esc_attr( Policy::OPTION ); ?>[read_enabled]" value="1" <?php checked( ! $read_disabled ); ?>> <?php esc_html_e( 'Enable MCP read access', 'wpml-content-mcp' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Enabled by default and required for search and get. Clear this only for an intentional global read shutdown; clients can still authenticate while content remains unavailable.', 'wpml-content-mcp' ); ?></p>
+				<h3><?php esc_html_e( 'Additional globally disabled operations', 'wpml-content-mcp' ); ?></h3>
+				<p><?php esc_html_e( 'Checked operations are denied globally. Leave an operation unchecked to let normal WordPress capabilities and the role or user restrictions below decide access.', 'wpml-content-mcp' ); ?></p>
+				<?php $this->operation_checkboxes( Policy::OPTION . '[disabled_operations]', $disabled_operations, array( 'edit', 'translate', 'publish', 'restore' ) ); ?>
 				<h3><?php esc_html_e( 'Translation safety', 'wpml-content-mcp' ); ?></h3>
 				<label><input type="radio" name="<?php echo esc_attr( Policy::OPTION ); ?>[structure_mode]" value="warn" <?php checked( 'warn', $settings['structure_mode'] ); ?>> <?php esc_html_e( 'Warn and audit structural changes', 'wpml-content-mcp' ); ?></label><br>
 				<label><input type="radio" name="<?php echo esc_attr( Policy::OPTION ); ?>[structure_mode]" value="strict" <?php checked( 'strict', $settings['structure_mode'] ); ?>> <?php esc_html_e( 'Reject structural changes', 'wpml-content-mcp' ); ?></label><br>
@@ -147,8 +160,8 @@ final class SettingsPage {
 		<?php
 	}
 
-	/** @param string[] $selected */
-	private function operation_checkboxes( string $name, array $selected ): void {
+	/** @param string[] $selected @param string[] $operations */
+	private function operation_checkboxes( string $name, array $selected, array $operations = Policy::OPERATIONS ): void {
 		$labels = array(
 			'read' => _x( 'Read', 'MCP operation', 'wpml-content-mcp' ),
 			'edit' => _x( 'Edit', 'MCP operation', 'wpml-content-mcp' ),
@@ -156,7 +169,7 @@ final class SettingsPage {
 			'publish' => _x( 'Publish', 'MCP operation', 'wpml-content-mcp' ),
 			'restore' => _x( 'Restore', 'MCP operation', 'wpml-content-mcp' ),
 		);
-		foreach ( Policy::OPERATIONS as $operation ) {
+		foreach ( $operations as $operation ) {
 			?><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[]" value="<?php echo esc_attr( $operation ); ?>" <?php checked( in_array( $operation, $selected, true ) ); ?>> <?php echo esc_html( $labels[ $operation ] ); ?></label> <?php
 		}
 	}

@@ -4,10 +4,23 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-### Documentation
+## [1.1.1] - 2026-12-04
 
-- Added a production installation and usage guide covering WordPress, WPML, Claude Code, Codex, acceptance checks, troubleshooting, and rollback.
-- Added a copy-paste instruction that an operations-capable agent can follow to install and configure the plugin without exposing credentials or mutating production content during setup.
+### Added
+
+- A production installation and usage guide covering WordPress, WPML, Claude Code, Codex, acceptance checks, troubleshooting, and rollback.
+- A copy-paste instruction that an operations-capable agent can follow without exposing credentials or mutating production content during setup.
+- Administrator warnings when Read or every MCP operation is disabled.
+- Regression coverage for default Read availability, legacy inverse input, and explicit Read shutdown.
+
+### Changed
+
+- Replaced the inverse global Read deny checkbox with a positive, default-enabled **Enable MCP read access** control.
+- Clarified that global, role, and user operation checkboxes are deny lists where checked means blocked.
+
+### Fixed
+
+- Prevented allowed-operation input from accidentally disabling Read through the additional disabled-operation list.
 
 ## [1.1.0] - 2026-12-02
 
@@ -49,6 +62,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.1.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.1
 [1.1.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.0
 [1.0.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.0

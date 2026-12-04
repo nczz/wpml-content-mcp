@@ -148,10 +148,16 @@ final class Policy {
 		if ( is_string( $protected_meta ) ) {
 			$protected_meta = preg_split( '/[\s,]+/', $protected_meta ) ?: array();
 		}
+		$disabled_operations = array_values( array_intersect( self::OPERATIONS, array_map( 'sanitize_key', (array) ( $input['disabled_operations'] ?? array() ) ) ) );
+		$disabled_operations = array_values( array_diff( $disabled_operations, array( 'read' ) ) );
+		$read_enabled = ! array_key_exists( 'read_enabled', $input ) || ! empty( $input['read_enabled'] );
+		if ( ! $read_enabled ) {
+			array_unshift( $disabled_operations, 'read' );
+		}
 		$clean = array(
 			'restrict_post_types' => ! empty( $input['restrict_post_types'] ),
 			'post_types' => array_values( array_intersect( $post_types, array_map( 'sanitize_key', (array) ( $input['post_types'] ?? array() ) ) ) ),
-			'disabled_operations' => array_values( array_intersect( self::OPERATIONS, array_map( 'sanitize_key', (array) ( $input['disabled_operations'] ?? array() ) ) ) ),
+			'disabled_operations' => $disabled_operations,
 			'role_restrictions' => array(),
 			'protected_meta_keys' => array_values( array_filter( array_map( 'sanitize_key', (array) $protected_meta ) ) ),
 			'structure_mode' => 'strict' === ( $input['structure_mode'] ?? '' ) ? 'strict' : 'warn',

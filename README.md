@@ -88,7 +88,7 @@ WPML Content MCP installs or upgrades its bundled, checksum-verified MCP Adapter
 
 1. In WPML, configure the intended post types and taxonomies as translatable. Mark only intended scalar custom fields as **Translate**.
 2. Create a dedicated, least-privileged WordPress user for the agent.
-3. Under **Settings > WPML Content MCP**, restrict post types and operations, protect sensitive meta keys, and keep **Publish** disabled during initial validation.
+3. Under **Settings > WPML Content MCP**, leave **Enable MCP read access** checked, restrict post types, and check only operations that must be denied. Checked entries under **Additional globally disabled operations** are blocked, not allowed. Keep **Publish** checked there during initial validation.
 4. Add user-specific denies on the dedicated user's profile when needed.
 5. Confirm Application Passwords are enabled by the host and security plugins.
 6. While signed in as the dedicated user, create a named password under **Users > Profile > Application Passwords**. This is an API credential, not the user's login password.
@@ -148,7 +148,7 @@ The active WordPress user locale controls human-readable MCP metadata and messag
 ./scripts/build-release.sh
 ```
 
-The command creates `dist/wpml-content-mcp-1.1.0.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
+The command creates `dist/wpml-content-mcp-1.1.1.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
 
 ## Project policies
 

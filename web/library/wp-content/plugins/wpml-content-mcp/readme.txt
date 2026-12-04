@@ -4,7 +4,7 @@ Tags: mcp, wpml, translation, ai, audit
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -32,7 +32,7 @@ WPML Multilingual CMS requires a separate license and installation. The official
 4. Under Settings > WPML Content MCP, confirm that the managed MCP Adapter is ready.
 5. Configure intended post types, taxonomies, and scalar custom fields as translatable in WPML.
 6. Create a dedicated, least-privileged WordPress user and generate a named Application Password under Users > Profile.
-7. Restrict allowed post types and operations under Settings > WPML Content MCP. Keep publishing disabled during initial validation.
+7. Under Settings > WPML Content MCP, leave Enable MCP read access checked. Check only operations that must be denied; checked entries are blocked. Keep publishing disabled during initial validation.
 8. Connect the MCP client to https://YOUR-HOST/wp-json/wpml-content-mcp/v1/mcp over HTTPS using the dedicated username and Application Password as HTTP Basic credentials.
 9. Verify read-only discovery, then use a disposable draft to test proposal, apply, audit, and restore before enabling publishing.
 
@@ -67,6 +67,12 @@ Mutating operations store before and after snapshots and create WordPress revisi
 No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
 
 == Changelog ==
+
+= 1.1.1 =
+
+* Replaced the inverse global Read deny checkbox with a positive, default-enabled read control.
+* Added warnings when Read or every MCP operation is disabled.
+* Clarified deny-list semantics in installation and agent setup guidance.
 
 = 1.1.0 =
 

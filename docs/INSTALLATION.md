@@ -49,8 +49,10 @@ Do not download WPML from an unofficial source. If WPML is not installed, stop a
 2. Mark only intended scalar custom fields as **Translate**. Serialized or nested fields, repeaters, flexible-content layouts, files, URLs, images, IDs, controls, and non-text ACF fields are not translated generically.
 3. Create or select a dedicated WordPress user with the least-privileged editorial role that can access the intended content.
 4. Open **Settings > WPML Content MCP**:
+   - leave **Enable MCP read access** checked; it is enabled by default and is required for search and get;
    - restrict MCP to the intended post types;
-   - disable operations the agent does not need, especially **Publish** during initial validation;
+   - under **Additional globally disabled operations**, check only operations the agent must not perform—checked means denied, not allowed;
+   - keep **Publish** checked in that deny list during initial validation;
    - choose warn or strict structure handling;
    - optionally reject missing translated taxonomy mappings;
    - add protected post-meta keys that must never be exposed.
@@ -157,6 +159,7 @@ Proposal hashes reject stale writes, and idempotency keys prevent duplicate prop
 |---|---|
 | `401` or authentication failure | HTTPS URL, exact WordPress username, current Application Password, and whether Application Passwords are blocked by the host or a security plugin |
 | `403` or a missing post type/operation | WordPress role capabilities, **Settings > WPML Content MCP**, and restrictions on the user's profile |
+| Authentication succeeds but search is empty and get is restricted | Confirm **Enable MCP read access** is checked. In deny lists, checked operations are blocked; also inspect role and user restrictions |
 | Translation tools reject a post type | The post type must be configured as translatable in WPML |
 | Custom field is missing | It must be a supported scalar text field configured as **Translate** in WPML and not listed as protected |
 | MCP Adapter is not ready | Check filesystem write permissions, then revisit **Settings > WPML Content MCP** to trigger administrator repair |

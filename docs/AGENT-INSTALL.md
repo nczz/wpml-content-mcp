@@ -14,7 +14,7 @@ Inputs
 - Dedicated MCP username or desired new username: [username]
 - Dedicated user's email and role: [email, editor or another least-privileged role]
 - Allowed post types: [list]
-- Allowed operations: [read, edit, translate, restore; omit publish unless explicitly required]
+- Allowed operations: [read by default; add edit, translate, restore as needed; omit publish unless explicitly required]
 - Structure mode: [strict preferred / warn]
 - Strict translated-taxonomy mapping: [yes/no]
 - Protected meta keys: [list or none]
@@ -27,7 +27,7 @@ Rules
 3. WPML is licensed and is never downloaded from an unofficial source. If it is missing, request the licensed ZIP path or stop at that dependency.
 4. Before any change, state the exact target site, plugin version, dedicated user, proposed role, allowed post types, allowed operations, and files/settings to be changed. If an input is blank, choose the least-privileged safe default when the site proves it; ask me only when it is a real policy choice or unavailable access.
 5. Download the latest release ZIP and checksum from GitHub Releases, verify SHA-256, then install and activate WPML Content MCP. Its bundled checksum-pinned MCP Adapter must be installed and activated automatically. Do not separately download MCP Adapter. Stop on checksum mismatch.
-6. Confirm Settings > WPML Content MCP reports WPML active and MCP Adapter "Managed automatically and ready". Apply only the requested allowlist and deny restrictions. Keep Publish disabled unless Inputs explicitly allow it.
+6. Confirm Settings > WPML Content MCP reports WPML active and MCP Adapter "Managed automatically and ready". Keep "Enable MCP read access" checked unless Inputs explicitly require a read shutdown. "Additional globally disabled operations" and role/user operation checkboxes are deny lists: checked means blocked. Compute disabled operations as the complement of Allowed operations; never check an allowed operation. Keep Publish disabled unless Inputs explicitly allow it.
 7. Use a dedicated WordPress account. Never reuse an administrator account for MCP. Do not broaden a role globally to make setup pass; report missing capabilities instead. Create a named Application Password for this client only.
 8. Treat the WordPress login password, Application Password, and derived Basic Authorization value as secrets: never print them, paste them into chat, include them in command arguments visible to other users, commit them, or store them in project files. Disable shell tracing. Prefer the client's environment-header mapping, dynamic header helper, or OS secret store. If human entry is required, pause with the exact UI field or local command and continue after I confirm completion.
 9. Configure Streamable HTTP endpoint https://HOST/wp-json/wpml-content-mcp/v1/mcp with HTTP Basic authentication: dedicated WordPress username plus Application Password. Use user scope, not repository scope. For Claude Code, prefer an http entry whose Authorization header references a non-provider environment variable. For Codex, prefer env_http_headers in ~/.codex/config.toml. Preserve all unrelated client configuration.
@@ -37,6 +37,7 @@ Rules
    - tools/list returns exactly 12 wpml-content tools;
    - no tool name contains delete or trash;
    - list post types and languages through the connected client;
+   - search for a known readable item and get it by ID; successful authentication or tools/list alone is insufficient;
    - the access visible to the dedicated user matches the requested scope.
 11. Do not create, apply, publish, restore, delete, or trash content during installation. Do not use production content as a test fixture. After read-only verification, provide a separate disposable-draft acceptance plan covering prepare, proposal, validate, apply, audit, and restore; wait for explicit approval before running it.
 12. If a step fails, diagnose the root cause from site/client output. Do not disable TLS checks, WordPress authorization, audit fail-closed behavior, proposal hashes, client approvals, or security plugins as a workaround.

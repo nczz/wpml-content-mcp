@@ -15,6 +15,24 @@ $execute = static function ( string $name, array $input = array() ) {
 };
 $ids = (array) get_option( 'wpml_content_mcp_test_ids', array() );
 $user = wp_get_current_user();
+$policy = new WpmlContentMcp\Policy();
+delete_option( WpmlContentMcp\Policy::OPTION );
+$assert( ! in_array( 'read', $policy->settings()['disabled_operations'], true ), 'default policy keeps MCP read access enabled' );
+$implicit_read = $policy->sanitize_settings( array( 'disabled_operations' => WpmlContentMcp\Policy::OPERATIONS ) );
+$assert( ! in_array( 'read', $implicit_read['disabled_operations'], true ), 'settings input cannot disable read through the inverse disabled-operation list' );
+$assert( in_array( 'publish', $implicit_read['disabled_operations'], true ), 'settings input preserves additional disabled operations' );
+$explicit_read_shutdown = $policy->sanitize_settings(
+	array(
+		'read_enabled' => '0',
+		'disabled_operations' => array( 'edit', 'translate', 'publish', 'restore' ),
+	)
+);
+$assert( in_array( 'read', $explicit_read_shutdown['disabled_operations'], true ), 'the positive read control supports an explicit global shutdown' );
+update_option( WpmlContentMcp\Policy::OPTION, $explicit_read_shutdown );
+$read_denied = $execute( 'get', array( 'post_id' => $ids['item_en'] ) );
+$assert( is_wp_error( $read_denied ) && 'operation_not_allowed' === $read_denied->get_error_code(), 'explicit read shutdown is enforced' );
+delete_option( WpmlContentMcp\Policy::OPTION );
+
 
 $assert( in_array( 'editor', $user->roles, true ), 'integration user uses a normal WordPress Editor role' );
 $assert( current_user_can( 'edit_others_posts' ) && current_user_can( 'publish_posts' ), 'normal WordPress capabilities allow edit and publish' );
