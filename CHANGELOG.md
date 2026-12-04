@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [1.1.4] - 2026-12-04
+
+### Changed
+
+- Make all additional MCP operation, role, user, and post-type restrictions explicitly opt-in and empty by default.
+- Treat WordPress roles and capabilities as the primary authorization authority in the settings UI and installation guidance.
+- Stop installation instructions from preconfiguring mutation or publishing denies.
+
+### Added
+
+- Regression assertions for the unrestricted default policy and WordPress-authorized publishing.
+
 ## [1.1.3] - 2026-12-04
 
 ### Fixed
@@ -86,6 +98,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.1.4]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.4
 [1.1.3]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.3
 [1.1.2]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.1

@@ -50,13 +50,12 @@ Do not download WPML from an unofficial source. If WPML is not installed, stop a
 3. Create or select a dedicated WordPress user with the least-privileged editorial role that can access the intended content.
 4. Open **Settings > WPML Content MCP**:
    - leave **Enable MCP read access** checked; it is enabled by default and is required for search and get;
-   - restrict MCP to the intended post types;
-   - under **Additional globally disabled operations**, check only operations the agent must not perform—checked means denied, not allowed;
-   - keep **Publish** checked in that deny list during initial validation;
+   - leave the optional operation, post-type, role, and user restrictions empty unless site policy explicitly requires tighter access than the user's normal WordPress capabilities;
+   - remember that **Additional globally disabled operations** is a deny list: checked means denied, while unchecked delegates authorization to WordPress;
    - choose warn or strict structure handling;
    - optionally reject missing translated taxonomy mappings;
    - add protected post-meta keys that must never be exposed.
-5. Edit the dedicated user's profile to add any user-specific denied operations or post types.
+5. Edit the dedicated user's profile only when site policy requires user-specific denied operations or post types.
 6. While signed in as that user, open **Users > Profile > Application Passwords**, create a clearly named password such as `wpml-content-mcp-laptop`, and copy it once.
 
 Application Passwords inherit the user's capabilities. They are not WordPress login passwords. Revoke the Application Password immediately if it is exposed or no longer needed.
@@ -128,10 +127,10 @@ Confirm the server exposes 12 tools and no delete or trash operation. Then use a
 2. Prepare an edit or translation package.
 3. Create and validate a proposal.
 4. Review the diff and warnings before applying it.
-5. Apply the proposal while publishing remains disabled.
+5. Apply the proposal to the disposable draft and verify the expected status.
 6. Inspect the record under **Tools > MCP Audit**.
 7. Restore the audit record's before snapshot and verify the draft.
-8. Enable **Publish** only after this check succeeds and only if the dedicated role needs it.
+8. If publishing is part of the accepted workflow, test it only on disposable content with a user that already has the normal WordPress publish capability.
 
 Never use production content for the first mutation test.
 
@@ -170,17 +169,17 @@ Proposal hashes reject stale writes, and idempotency keys prevent duplicate prop
 
 Before updating, retain the current plugin ZIP and a normal WordPress database backup. Install the new release ZIP through WordPress or `wp plugin install <zip> --force` and re-run read-only discovery plus the disposable-draft recovery check.
 
-### Upgrading from 1.1.0, 1.1.1, or 1.1.2
+### Upgrading from 1.1.0, 1.1.1, 1.1.2, or 1.1.3
 
-Version 1.1.3 migrates the legacy `disabled_operations` Read value to an explicit `read_enabled` setting. The migration does not broaden or narrow effective permissions:
+Version 1.1.4 preserves existing policy settings. For upgrades from 1.1.0 through 1.1.2, it also retains the idempotent migration of the legacy `disabled_operations` Read value to an explicit `read_enabled` setting. The migration does not broaden or narrow effective permissions:
 
 - a site where Read was available remains readable;
 - a site where Read was intentionally disabled remains disabled;
 - edit, translate, publish, restore, post-type, role, user, and protected-meta restrictions remain unchanged.
 
-The migration is idempotent and runs on activation and on normal loading of an already-active updated plugin. If WordPress cannot persist the normalized option, runtime compatibility still applies the legacy value and retries on the next request. **Settings > WPML Content MCP** displays an error until persistence succeeds.
+The migration runs on activation and on normal loading of an already-active updated plugin. If WordPress cannot persist the normalized option, runtime compatibility still applies the legacy value and retries on the next request. **Settings > WPML Content MCP** displays an error until persistence succeeds.
 
-When Read is disabled, 1.1.3 retains a legacy deny shadow alongside the explicit setting. An emergency rollback to 1.1.1 therefore keeps Read disabled instead of broadening access. After updating or rolling back, confirm dependency readiness and the Read toggle, then run authenticated search and get against a known readable draft before enabling mutations.
+When Read is disabled, the plugin retains a legacy deny shadow alongside the explicit setting. An emergency rollback to 1.1.1 therefore keeps Read disabled instead of broadening access. After updating or rolling back, confirm dependency readiness and the Read toggle, then run authenticated search and get against a known readable draft before testing mutations.
 
 Rollback order:
 

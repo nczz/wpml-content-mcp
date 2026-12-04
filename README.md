@@ -88,8 +88,8 @@ WPML Content MCP installs or upgrades its bundled, checksum-verified MCP Adapter
 
 1. In WPML, configure the intended post types and taxonomies as translatable. Mark only intended scalar custom fields as **Translate**.
 2. Create a dedicated, least-privileged WordPress user for the agent.
-3. Under **Settings > WPML Content MCP**, leave **Enable MCP read access** checked, restrict post types, and check only operations that must be denied. Checked entries under **Additional globally disabled operations** are blocked, not allowed. Keep **Publish** checked there during initial validation.
-4. Add user-specific denies on the dedicated user's profile when needed.
+3. Under **Settings > WPML Content MCP**, leave **Enable MCP read access** checked. All optional operation, role, user, and post-type restrictions start empty; add a restriction only when site policy must be stricter than the user's normal WordPress capabilities.
+4. Add user-specific denies on the dedicated user's profile only when required by site policy.
 5. Confirm Application Passwords are enabled by the host and security plugins.
 6. While signed in as the dedicated user, create a named password under **Users > Profile > Application Passwords**. This is an API credential, not the user's login password.
 
@@ -108,11 +108,11 @@ Client-specific commands and configuration:
 
 ### 4. Verify before production use
 
-Keep mutation and publishing operations disabled until read-only discovery matches the intended scope. Then use a disposable draft to test:
+Confirm read-only discovery matches the intended scope. Then use a disposable draft to test:
 
 `search/get → prepare → create proposal → validate → human review → apply → audit → restore`
 
-Inspect the resulting records under **Tools > MCP Audit**. Enable publishing only after the recovery test succeeds and only when the dedicated role requires it. New translations remain drafts, and no delete or trash tool exists.
+Inspect the resulting records under **Tools > MCP Audit**. Keep the acceptance item as a draft unless the test explicitly includes publishing. New translations remain drafts, and no delete or trash tool exists.
 
 For WordPress Admin and WP-CLI installation, client configuration, acceptance checks, troubleshooting, updates, and rollback, follow the complete [installation and usage guide](docs/INSTALLATION.md).
 
@@ -148,9 +148,9 @@ The active WordPress user locale controls human-readable MCP metadata and messag
 ./scripts/build-release.sh
 ```
 
-The command creates `dist/wpml-content-mcp-1.1.3.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
+The command creates `dist/wpml-content-mcp-1.1.4.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
 
-Updating from 1.1.0, 1.1.1, or 1.1.2 migrates the legacy inverse Read value to an explicit `read_enabled` setting. The migration is idempotent and preserves effective access: enabled Read stays enabled, intentional Read shutdown stays disabled, and unrelated policy settings are unchanged. A compatibility shadow keeps the same Read restriction if an emergency rollback loads 1.1.1. If persistence fails, runtime compatibility remains active and WordPress retries the migration on the next request.
+Updating to 1.1.4 from 1.1.0, 1.1.1, 1.1.2, or 1.1.3 preserves effective access and every explicit restriction. The legacy inverse Read value is migrated idempotently to `read_enabled`: enabled Read stays enabled, intentional Read shutdown stays disabled, and unrelated policy settings are unchanged. A compatibility shadow keeps the same Read restriction if an emergency rollback loads 1.1.1. If persistence fails, runtime compatibility remains active and WordPress retries the migration on the next request.
 
 ## Project policies
 

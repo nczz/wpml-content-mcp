@@ -4,7 +4,7 @@ Tags: mcp, wpml, translation, ai, audit
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/old-licenses/gpl-2.0.html
 
@@ -32,9 +32,9 @@ WPML Multilingual CMS requires a separate license and installation. The official
 4. Under Settings > WPML Content MCP, confirm that the managed MCP Adapter is ready.
 5. Configure intended post types, taxonomies, and scalar custom fields as translatable in WPML.
 6. Create a dedicated, least-privileged WordPress user and generate a named Application Password under Users > Profile.
-7. Under Settings > WPML Content MCP, leave Enable MCP read access checked. Check only operations that must be denied; checked entries are blocked. Keep publishing disabled during initial validation.
+7. Under Settings > WPML Content MCP, leave Enable MCP read access checked. Optional operation, role, user, and post-type restrictions start empty; add only restrictions explicitly required by site policy.
 8. Connect the MCP client to https://YOUR-HOST/wp-json/wpml-content-mcp/v1/mcp over HTTPS using the dedicated username and Application Password as HTTP Basic credentials.
-9. Verify read-only discovery, then use a disposable draft to test proposal, apply, audit, and restore before enabling publishing.
+9. Verify read-only discovery, then use a disposable draft to test proposal, apply, audit, and restore. Test publishing only when it is part of the accepted workflow and the user has the normal WordPress capability.
 
 No runtime download or separate MCP Adapter action is required. If WordPress cannot write to the plugins directory, activation stops instead of leaving the product active without its MCP runtime.
 
@@ -67,6 +67,12 @@ Mutating operations store before and after snapshots and create WordPress revisi
 No. WPML is a trademark of its respective owner. This independent plugin requires a separately licensed WPML installation.
 
 == Changelog ==
+
+= 1.1.4 =
+
+* Made every additional MCP operation, role, user, and post-type restriction explicitly opt-in and empty by default.
+* Clarified that WordPress roles and capabilities are the primary authorization authority.
+* Removed installation guidance that preconfigured mutation or publishing denies.
 
 = 1.1.3 =
 

@@ -39,7 +39,7 @@ final class SettingsPage {
 		?>
 		<div class="wrap">
 			<h1>WPML Content MCP</h1>
-			<p><?php esc_html_e( 'Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash.', 'wpml-content-mcp' ); ?></p>
+			<p><?php esc_html_e( 'WordPress roles and capabilities govern access by default. This plugin adds no operation, role, user, or post-type restrictions until an administrator explicitly selects them. MCP never exposes delete or trash.', 'wpml-content-mcp' ); ?></p>
 			<?php if ( $migration_pending ) : ?>
 				<div class="notice notice-error inline"><p><?php esc_html_e( 'Legacy policy migration could not be saved. Runtime compatibility remains active and migration will retry automatically; verify that WordPress can update options.', 'wpml-content-mcp' ); ?></p></div>
 			<?php endif; ?>
@@ -68,8 +68,8 @@ final class SettingsPage {
 				<input type="hidden" name="<?php echo esc_attr( Policy::OPTION ); ?>[read_enabled]" value="0">
 				<label><input type="checkbox" name="<?php echo esc_attr( Policy::OPTION ); ?>[read_enabled]" value="1" <?php checked( ! $read_disabled ); ?>> <?php esc_html_e( 'Enable MCP read access', 'wpml-content-mcp' ); ?></label>
 				<p class="description"><?php esc_html_e( 'Enabled by default and required for search and get. Clear this only for an intentional global read shutdown; clients can still authenticate while content remains unavailable.', 'wpml-content-mcp' ); ?></p>
-				<h3><?php esc_html_e( 'Additional globally disabled operations', 'wpml-content-mcp' ); ?></h3>
-				<p><?php esc_html_e( 'Checked operations are denied globally. Leave an operation unchecked to let normal WordPress capabilities and the role or user restrictions below decide access.', 'wpml-content-mcp' ); ?></p>
+				<h3><?php esc_html_e( 'Optional globally disabled operations', 'wpml-content-mcp' ); ?></h3>
+				<p><?php esc_html_e( 'No operation is denied by default. Check an operation only to add an MCP-specific deny on top of normal WordPress capabilities.', 'wpml-content-mcp' ); ?></p>
 				<?php $this->operation_checkboxes( Policy::OPTION . '[disabled_operations]', $disabled_operations, array( 'edit', 'translate', 'publish', 'restore' ) ); ?>
 				<h3><?php esc_html_e( 'Translation safety', 'wpml-content-mcp' ); ?></h3>
 				<label><input type="radio" name="<?php echo esc_attr( Policy::OPTION ); ?>[structure_mode]" value="warn" <?php checked( 'warn', $settings['structure_mode'] ); ?>> <?php esc_html_e( 'Warn and audit structural changes', 'wpml-content-mcp' ); ?></label><br>

@@ -20,6 +20,11 @@ delete_option( WpmlContentMcp\Policy::OPTION );
 $defaults = $policy->settings();
 $assert( true === $defaults['read_enabled'], 'default policy keeps MCP read access enabled' );
 $assert( ! in_array( 'read', $defaults['disabled_operations'], true ), 'default policy keeps Read out of the additional deny list' );
+$assert( array() === $defaults['disabled_operations'], 'default policy adds no operation denies' );
+$assert( false === $defaults['restrict_post_types'], 'default policy adds no post type restriction' );
+$assert( array() === $defaults['post_types'], 'default policy has no post type allowlist' );
+$assert( array() === $defaults['role_restrictions'], 'default policy adds no role restrictions' );
+$assert( array() === $defaults['protected_meta_keys'], 'default policy adds no protected metadata restriction' );
 
 $legacy_enabled = array( 'disabled_operations' => array( 'publish' ), 'protected_meta_keys' => array( 'legacy_key' ) );
 update_option( WpmlContentMcp\Policy::OPTION, $legacy_enabled );
