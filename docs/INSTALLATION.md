@@ -170,6 +170,18 @@ Proposal hashes reject stale writes, and idempotency keys prevent duplicate prop
 
 Before updating, retain the current plugin ZIP and a normal WordPress database backup. Install the new release ZIP through WordPress or `wp plugin install <zip> --force` and re-run read-only discovery plus the disposable-draft recovery check.
 
+### Upgrading from 1.1.0 or 1.1.1
+
+Version 1.1.2 migrates the legacy `disabled_operations` Read value to an explicit `read_enabled` setting. The migration does not broaden or narrow effective permissions:
+
+- a site where Read was available remains readable;
+- a site where Read was intentionally disabled remains disabled;
+- edit, translate, publish, restore, post-type, role, user, and protected-meta restrictions remain unchanged.
+
+The migration is idempotent and runs on activation and on normal loading of an already-active updated plugin. If WordPress cannot persist the normalized option, runtime compatibility still applies the legacy value and retries on the next request. **Settings > WPML Content MCP** displays an error until persistence succeeds.
+
+After updating, confirm dependency readiness and the Read toggle, then run authenticated search and get against a known readable draft before enabling mutations.
+
 Rollback order:
 
 1. Revoke the dedicated Application Password.

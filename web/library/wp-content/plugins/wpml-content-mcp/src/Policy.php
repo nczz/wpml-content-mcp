@@ -12,18 +12,50 @@ final class Policy {
 	/** @return array<string,mixed> */
 	public function settings(): array {
 		$stored = get_option( self::OPTION, array() );
+		$stored = is_array( $stored ) ? self::normalize_legacy_settings( $stored ) : array();
 		return array_replace_recursive(
 			array(
 				'restrict_post_types' => false,
 				'post_types' => array(),
+				'read_enabled' => true,
 				'disabled_operations' => array(),
 				'role_restrictions' => array(),
 				'protected_meta_keys' => array(),
 				'structure_mode' => 'warn',
 				'strict_taxonomy_mapping' => false,
 			),
-			is_array( $stored ) ? $stored : array()
+			$stored
 		);
+	}
+
+	public static function legacy_settings_pending(): bool {
+		$stored = get_option( self::OPTION, null );
+		return is_array( $stored ) && ! array_key_exists( 'read_enabled', $stored );
+	}
+
+	/** Convert the 1.1.0/1.1.1 inverse Read value without changing effective access. */
+	public static function migrate_legacy_settings(): bool {
+		$stored = get_option( self::OPTION, null );
+		if ( ! is_array( $stored ) || array_key_exists( 'read_enabled', $stored ) ) {
+			return true;
+		}
+		$migrated = self::normalize_legacy_settings( $stored );
+		if ( update_option( self::OPTION, $migrated ) ) {
+			return true;
+		}
+		return get_option( self::OPTION, array() ) === $migrated;
+	}
+
+	/** @param array<string,mixed> $settings @return array<string,mixed> */
+	private static function normalize_legacy_settings( array $settings ): array {
+		$disabled = array_values( array_intersect( self::OPERATIONS, array_map( 'sanitize_key', (array) ( $settings['disabled_operations'] ?? array() ) ) ) );
+		if ( ! array_key_exists( 'read_enabled', $settings ) ) {
+			$settings['read_enabled'] = ! in_array( 'read', $disabled, true );
+		} else {
+			$settings['read_enabled'] = ! empty( $settings['read_enabled'] );
+		}
+		$settings['disabled_operations'] = array_values( array_diff( $disabled, array( 'read' ) ) );
+		return $settings;
 	}
 
 	/** @return array<string,\WP_Post_Type> */
@@ -150,13 +182,10 @@ final class Policy {
 		}
 		$disabled_operations = array_values( array_intersect( self::OPERATIONS, array_map( 'sanitize_key', (array) ( $input['disabled_operations'] ?? array() ) ) ) );
 		$disabled_operations = array_values( array_diff( $disabled_operations, array( 'read' ) ) );
-		$read_enabled = ! array_key_exists( 'read_enabled', $input ) || ! empty( $input['read_enabled'] );
-		if ( ! $read_enabled ) {
-			array_unshift( $disabled_operations, 'read' );
-		}
 		$clean = array(
 			'restrict_post_types' => ! empty( $input['restrict_post_types'] ),
 			'post_types' => array_values( array_intersect( $post_types, array_map( 'sanitize_key', (array) ( $input['post_types'] ?? array() ) ) ) ),
+			'read_enabled' => ! array_key_exists( 'read_enabled', $input ) || ! empty( $input['read_enabled'] ),
 			'disabled_operations' => $disabled_operations,
 			'role_restrictions' => array(),
 			'protected_meta_keys' => array_values( array_filter( array_map( 'sanitize_key', (array) $protected_meta ) ) ),
@@ -175,7 +204,7 @@ final class Policy {
 
 	private function operation_denied( string $operation ): bool {
 		$settings = $this->settings();
-		if ( in_array( $operation, (array) $settings['disabled_operations'], true ) ) {
+		if ( ( 'read' === $operation && empty( $settings['read_enabled'] ) ) || in_array( $operation, (array) $settings['disabled_operations'], true ) ) {
 			return true;
 		}
 		$user = wp_get_current_user();

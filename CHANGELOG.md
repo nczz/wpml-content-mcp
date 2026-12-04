@@ -3,6 +3,23 @@
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and releases use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [1.1.2] - 2026-12-04
+
+### Added
+
+- An idempotent settings migration for upgrades from 1.1.0 and 1.1.1.
+- Upgrade regression coverage for Read-enabled, Read-disabled, all-disabled, unrelated-setting preservation, failed-persistence recovery, and repeated migrations.
+- An administrator warning when legacy settings remain compatible at runtime but cannot be normalized in the database.
+
+### Changed
+
+- Persist Read availability as an explicit `read_enabled` value instead of encoding it in the inverse operation deny list.
+
+### Security
+
+- Preserve effective legacy permissions during migration without silently broadening or narrowing access.
+- Retry failed persistence on subsequent requests while applying the legacy policy through a non-writing compatibility path.
+
 
 ## [1.1.1] - 2026-12-04
 
@@ -62,6 +79,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - WordPress revisions and audited restoration of content, metadata, taxonomies, status, and WPML Duplicate state.
 - Reproducible DDEV fixtures, STDIO and HTTP integration verification, and installable ZIP packaging.
 
+[1.1.2]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.2
 [1.1.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.1
 [1.1.0]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.1.0
 [1.0.1]: https://github.com/nczz/wpml-content-mcp/releases/tag/v1.0.1

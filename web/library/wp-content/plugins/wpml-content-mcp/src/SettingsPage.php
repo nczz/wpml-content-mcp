@@ -32,13 +32,17 @@ final class SettingsPage {
 		$settings = $this->policy->settings();
 		$post_types = $this->policy->supported_post_types();
 		$roles = get_editable_roles();
-		$disabled_operations = array_values( array_intersect( Policy::OPERATIONS, (array) $settings['disabled_operations'] ) );
-		$read_disabled = in_array( 'read', $disabled_operations, true );
-		$all_operations_disabled = count( $disabled_operations ) === count( Policy::OPERATIONS );
+		$disabled_operations = array_values( array_intersect( array( 'edit', 'translate', 'publish', 'restore' ), (array) $settings['disabled_operations'] ) );
+		$read_disabled = empty( $settings['read_enabled'] );
+		$all_operations_disabled = $read_disabled && 4 === count( $disabled_operations );
+		$migration_pending = Policy::legacy_settings_pending();
 		?>
 		<div class="wrap">
 			<h1>WPML Content MCP</h1>
 			<p><?php esc_html_e( 'Authenticated users are allowed by default according to their normal WordPress capabilities. These settings only add restrictions. MCP never exposes delete or trash.', 'wpml-content-mcp' ); ?></p>
+			<?php if ( $migration_pending ) : ?>
+				<div class="notice notice-error inline"><p><?php esc_html_e( 'Legacy policy migration could not be saved. Runtime compatibility remains active and migration will retry automatically; verify that WordPress can update options.', 'wpml-content-mcp' ); ?></p></div>
+			<?php endif; ?>
 			<?php if ( $all_operations_disabled ) : ?>
 				<div class="notice notice-error inline"><p><?php esc_html_e( 'All MCP operations are disabled. Authenticated clients can connect, but no content operation can succeed.', 'wpml-content-mcp' ); ?></p></div>
 			<?php elseif ( $read_disabled ) : ?>

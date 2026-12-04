@@ -36,6 +36,7 @@ final class Plugin {
 		}
 		self::create_schema();
 		update_option( 'wpml_content_mcp_schema_version', SCHEMA_VERSION, false );
+		Policy::migrate_legacy_settings();
 	}
 
 	public static function maybe_upgrade(): void {
@@ -43,6 +44,7 @@ final class Plugin {
 			self::create_schema();
 			update_option( 'wpml_content_mcp_schema_version', SCHEMA_VERSION, false );
 		}
+		Policy::migrate_legacy_settings();
 	}
 
 	public static function proposal_table(): string {

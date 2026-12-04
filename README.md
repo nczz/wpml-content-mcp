@@ -148,7 +148,9 @@ The active WordPress user locale controls human-readable MCP metadata and messag
 ./scripts/build-release.sh
 ```
 
-The command creates `dist/wpml-content-mcp-1.1.1.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
+The command creates `dist/wpml-content-mcp-1.1.2.zip` and its SHA-256 file. The release archive contains WPML Content MCP plus the official checksum-pinned MCP Adapter installation package. WPML itself is never bundled.
+
+Updating from 1.1.0 or 1.1.1 migrates the legacy inverse Read value to an explicit `read_enabled` setting. The migration is idempotent and preserves effective access: enabled Read stays enabled, intentional Read shutdown stays disabled, and unrelated policy settings are unchanged. If persistence fails, runtime compatibility remains active and WordPress retries the migration on the next request.
 
 ## Project policies
 

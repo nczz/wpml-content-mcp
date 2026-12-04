@@ -17,20 +17,56 @@ $ids = (array) get_option( 'wpml_content_mcp_test_ids', array() );
 $user = wp_get_current_user();
 $policy = new WpmlContentMcp\Policy();
 delete_option( WpmlContentMcp\Policy::OPTION );
-$assert( ! in_array( 'read', $policy->settings()['disabled_operations'], true ), 'default policy keeps MCP read access enabled' );
+$defaults = $policy->settings();
+$assert( true === $defaults['read_enabled'], 'default policy keeps MCP read access enabled' );
+$assert( ! in_array( 'read', $defaults['disabled_operations'], true ), 'default policy keeps Read out of the additional deny list' );
+
+$legacy_enabled = array( 'disabled_operations' => array( 'publish' ), 'protected_meta_keys' => array( 'legacy_key' ) );
+update_option( WpmlContentMcp\Policy::OPTION, $legacy_enabled );
+$assert( WpmlContentMcp\Policy::legacy_settings_pending(), 'legacy settings are detected before migration' );
+$assert( WpmlContentMcp\Policy::migrate_legacy_settings(), 'legacy settings with Read enabled migrate successfully' );
+$migrated_enabled = get_option( WpmlContentMcp\Policy::OPTION );
+$assert( true === $migrated_enabled['read_enabled'], 'migration preserves legacy Read access' );
+$assert( array( 'publish' ) === $migrated_enabled['disabled_operations'], 'migration preserves additional operation denies' );
+$assert( array( 'legacy_key' ) === $migrated_enabled['protected_meta_keys'], 'migration preserves unrelated policy settings' );
+$assert( WpmlContentMcp\Policy::migrate_legacy_settings(), 'policy migration is idempotent' );
+$assert( $migrated_enabled === get_option( WpmlContentMcp\Policy::OPTION ), 'idempotent migration leaves persisted settings unchanged' );
+
+$legacy_read_disabled = array( 'disabled_operations' => array( 'read' ) );
+update_option( WpmlContentMcp\Policy::OPTION, $legacy_read_disabled );
+$block_migration = static fn( $new_value, $old_value ) => $old_value;
+add_filter( 'pre_update_option_' . WpmlContentMcp\Policy::OPTION, $block_migration, 10, 2 );
+$assert( ! WpmlContentMcp\Policy::migrate_legacy_settings(), 'failed migration persistence is reported for retry' );
+$assert( WpmlContentMcp\Policy::legacy_settings_pending(), 'failed migration remains pending' );
+$compatible_legacy = $policy->settings();
+$assert( false === $compatible_legacy['read_enabled'], 'runtime compatibility preserves a legacy Read shutdown while persistence is unavailable' );
+$assert( array() === $compatible_legacy['disabled_operations'], 'runtime compatibility normalizes the legacy inverse Read value without writing' );
+remove_filter( 'pre_update_option_' . WpmlContentMcp\Policy::OPTION, $block_migration, 10 );
+$assert( WpmlContentMcp\Policy::migrate_legacy_settings(), 'pending migration succeeds when option persistence recovers' );
+$migrated_read_disabled = get_option( WpmlContentMcp\Policy::OPTION );
+$assert( false === $migrated_read_disabled['read_enabled'], 'retry persists the legacy Read shutdown' );
+$assert( array() === $migrated_read_disabled['disabled_operations'], 'retry persists normalized additional operation denies' );
+$assert( ! WpmlContentMcp\Policy::legacy_settings_pending(), 'successful retry clears the pending migration state' );
+
+$legacy_disabled = array( 'disabled_operations' => WpmlContentMcp\Policy::OPERATIONS );
+update_option( WpmlContentMcp\Policy::OPTION, $legacy_disabled );
+WpmlContentMcp\Plugin::maybe_upgrade();
+$migrated_disabled = get_option( WpmlContentMcp\Policy::OPTION );
+$assert( false === $migrated_disabled['read_enabled'], 'upgrade lifecycle preserves an explicit legacy Read shutdown' );
+$assert( ! in_array( 'read', $migrated_disabled['disabled_operations'], true ), 'migration removes Read from the inverse deny list' );
+$assert( array( 'edit', 'translate', 'publish', 'restore' ) === $migrated_disabled['disabled_operations'], 'migration preserves a legacy all-operation shutdown without broadening access' );
+$read_denied = $execute( 'get', array( 'post_id' => $ids['item_en'] ) );
+$assert( is_wp_error( $read_denied ) && 'operation_not_allowed' === $read_denied->get_error_code(), 'migrated Read shutdown remains enforced' );
+
 $implicit_read = $policy->sanitize_settings( array( 'disabled_operations' => WpmlContentMcp\Policy::OPERATIONS ) );
-$assert( ! in_array( 'read', $implicit_read['disabled_operations'], true ), 'settings input cannot disable read through the inverse disabled-operation list' );
-$assert( in_array( 'publish', $implicit_read['disabled_operations'], true ), 'settings input preserves additional disabled operations' );
-$explicit_read_shutdown = $policy->sanitize_settings(
-	array(
-		'read_enabled' => '0',
-		'disabled_operations' => array( 'edit', 'translate', 'publish', 'restore' ),
-	)
-);
-$assert( in_array( 'read', $explicit_read_shutdown['disabled_operations'], true ), 'the positive read control supports an explicit global shutdown' );
+$assert( true === $implicit_read['read_enabled'], 'new settings default Read to enabled when the positive control is omitted' );
+$assert( ! in_array( 'read', $implicit_read['disabled_operations'], true ), 'new settings cannot disable Read through the additional deny list' );
+$assert( in_array( 'publish', $implicit_read['disabled_operations'], true ), 'new settings preserve additional disabled operations' );
+$explicit_read_shutdown = $policy->sanitize_settings( array( 'read_enabled' => '0' ) );
+$assert( false === $explicit_read_shutdown['read_enabled'], 'the positive read control supports an explicit global shutdown' );
 update_option( WpmlContentMcp\Policy::OPTION, $explicit_read_shutdown );
 $read_denied = $execute( 'get', array( 'post_id' => $ids['item_en'] ) );
-$assert( is_wp_error( $read_denied ) && 'operation_not_allowed' === $read_denied->get_error_code(), 'explicit read shutdown is enforced' );
+$assert( is_wp_error( $read_denied ) && 'operation_not_allowed' === $read_denied->get_error_code(), 'explicit Read shutdown is enforced' );
 delete_option( WpmlContentMcp\Policy::OPTION );
 
 
